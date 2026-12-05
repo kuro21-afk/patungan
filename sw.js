@@ -7,7 +7,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
 });
 
-// 2. Hapus cache versi lama (misalnya patungan-v1) & ambil alih halaman aktif
+// 2. Hapus cache versi lama & ambil alih halaman aktif
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
@@ -16,13 +16,17 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// 3. Network-First: Cek versi terbaru dari GitHub dulu; jika offline baru pakai cache
+// 3. Network-First dengan validasi status 200 OK
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        const resClone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+        if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
+          const resClone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+        }
         return res;
       })
       .catch(() => caches.match(e.request))
