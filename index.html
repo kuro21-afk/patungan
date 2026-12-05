@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+	<link rel="manifest" href="./manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#059669">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Patungan — Split Bill & Spreadsheet Kalkulator</title>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="./tailwind.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f1f5f9;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900 overflow-x-hidden">
+
+    <!-- App Shell Container -->
+    <div class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-2xl shadow-slate-300/60 flex flex-col relative pb-24 overflow-x-hidden">
+
+        <!-- Slim Sticky Top Bar -->
+        <header class="sticky top-0 z-30 bg-brand-600 text-white px-4 py-2.5 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Kiri: Nama Aplikasi & Ringkasan Singkat -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="font-display font-bold text-sm leading-none tracking-tight">Patungan</h1>
+                            <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md font-semibold" id="headerPeopleCount">0 Org</span>
+                            <span class="text-[10px] text-brand-100" id="headerItemCount">• 0 Item</span>
+                        </div>
+                        <div class="text-xs font-display font-extrabold text-white mt-0.5 truncate" id="headerGrandTotal">
+                            Total: Rp 0
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanan: Tombol Kelola Data -->
+                <button onclick="openActionMenu()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-white flex items-center gap-1.5 text-xs font-semibold shrink-0" title="Menu Data">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+                    <span>Data</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Views -->
+        <main class="flex-1 px-4 pt-3.5 space-y-4">
+
+            <!-- TAB 1: PESERTA & TALANGAN (PARTICIPANTS & PAYERS) -->
+            <section id="view-peserta" class="space-y-4">
+                
+                <!-- Info Acara / Struk -->
+                <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/70 flex items-center gap-2.5">
+                    <div class="flex-1 min-w-0">
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-0.5">Judul Acara / Struk</label>
+                        <input type="text" id="billTitle" oninput="updateBillMeta()" placeholder="Contoh: Makan Malam Bareng" 
+                            class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 font-display font-bold text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                    <div class="shrink-0">
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-0.5">Tanggal</label>
+                        <input type="date" id="billDate" onchange="updateBillMeta()" 
+                            class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <!-- Add Participant Card -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-bold text-slate-800 text-base flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </span>
+                            Daftar Peserta
+                        </h2>
+                        <span class="text-xs font-medium text-slate-400" id="participantBadge">0 orang</span>
+                    </div>
+
+                    <form onsubmit="addParticipant(event)" class="flex items-center gap-2 w-full">
+                        <input type="text" id="newPersonName" placeholder="Ketik nama teman..." 
+                            class="flex-1 min-w-0 w-full bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <button type="submit" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-semibold px-3.5 py-2.5 rounded-2xl text-sm shadow-sm shadow-brand-600/20 flex items-center gap-1 transition shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            <span>Tambah</span>
+                        </button>
+                    </form>
+
+                    <!-- Participant Chips List -->
+                    <div id="participantsList" class="mt-3.5 space-y-2.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Payer / Siapa yang Bayar Dulu Card -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h2 class="font-display font-bold text-slate-800 text-base flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                            </span>
+                            <span class="truncate">Dibayar Oleh (Talangan)</span>
+                        </h2>
+                        <button onclick="autoFillSinglePayer()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 px-2.5 py-1 rounded-xl shrink-0">
+                            Lunasi 1 Orang
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+                        Masukkan nominal yang ditalangi masing-masing orang di kasir. Bisa 1 orang atau patungan bayar di awal.
+                    </p>
+
+                    <div id="payersList" class="space-y-2.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <!-- Validation Banner for Paid vs Grand Total -->
+                    <div id="paymentStatusBanner" class="mt-3 p-3 rounded-2xl text-xs font-medium flex items-center justify-between gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Next Step CTA -->
+                <button onclick="switchTab('item')" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold rounded-2xl text-sm shadow-md flex items-center justify-center gap-2 transition">
+                    <span>Lanjut ke Daftar Pesanan</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+            </section>
+
+            <!-- TAB 2: ITEM & BIAYA TAMBAHAN (SPREADSHEET ITEMS & CHARGES) -->
+            <section id="view-item" class="hidden space-y-4">
+                
+                <!-- Split Mode Toggle Bar -->
+                <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/70 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-semibold text-sm text-slate-800">Mode Bagi Rata Semua</div>
+                        <div class="text-[11px] text-slate-500">Abaikan pilihan per item, bagi rata semua orang</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="equalSplitAllToggle" onchange="toggleEqualSplitAll()" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                    </label>
+                </div>
+
+                <!-- Add Item Quick Form -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="font-display font-bold text-slate-800 text-base flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+                            </span>
+                            <span class="truncate">Daftar Item / Pesanan</span>
+                        </h2>
+                        <button onclick="openBulkAddModal()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-xl flex items-center gap-1 transition shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/></svg>
+                            <span>Tambah Cepat</span>
+                        </button>
+                    </div>
+
+                    <form onsubmit="addItem(event)" class="space-y-2.5">
+                        <div class="grid grid-cols-12 gap-2">
+                            <div class="col-span-6 min-w-0">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Menu</label>
+                                <input type="text" id="newItemName" placeholder="Nasi Goreng" required
+                                    class="w-full min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            </div>
+                            <div class="col-span-4 min-w-0">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Harga</label>
+                                <input type="number" id="newItemPrice" placeholder="35000" min="0" step="any" required
+                                    class="w-full min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            </div>
+                            <div class="col-span-2 min-w-0">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1 text-center">Qty</label>
+                                <input type="number" id="newItemQty" value="1" min="1" step="any" required
+                                    class="w-full min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-1.5 py-2 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                            <span>Tambah ke Tabel</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Items Spreadsheet Cards List -->
+                <div id="itemsContainer" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Additional Charges & Discounts Card -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-display font-bold text-slate-800 text-base flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                            </span>
+                            Pajak, Biaya & Diskon
+                        </h2>
+                    </div>
+
+                    <!-- Distribution Method Selector -->
+                    <div class="bg-slate-100 p-1.5 rounded-2xl grid grid-cols-2 gap-1 text-xs font-semibold">
+                        <button type="button" id="distProportionalBtn" onclick="setChargeDistribution('proportional')" 
+                            class="py-2 px-2 rounded-xl transition text-center">
+                            Proporsional Pesanan
+                        </button>
+                        <button type="button" id="distEqualBtn" onclick="setChargeDistribution('equal')" 
+                            class="py-2 px-2 rounded-xl transition text-center">
+                            Bagi Rata Semua Orang
+                        </button>
+                    </div>
+                    <p id="distHelperText" class="text-[11px] text-slate-500 -mt-2 px-1">
+                        Pajak & diskon dihitung sesuai persentase belanja masing-masing orang (paling adil).
+                    </p>
+
+                    <!-- Charges Grid -->
+                    <div class="space-y-3 pt-1">
+                        <!-- Tax (PB1 / PPN) -->
+                        <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/70">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-700">Pajak (PB1 / PPN)</div>
+                                <div class="text-[11px] text-slate-400" id="taxCalculatedLabel">= Rp 0</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="number" id="taxValue" oninput="updateCharges()" min="0" step="any" placeholder="0"
+                                    class="w-16 bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <select id="taxType" onchange="updateCharges()" class="bg-slate-200 text-slate-700 font-bold text-xs rounded-xl px-2 py-2 focus:outline-none">
+                                    <option value="percent">%</option>
+                                    <option value="fixed">Rp</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Service Charge -->
+                        <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/70">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-700">Service Charge</div>
+                                <div class="text-[11px] text-slate-400" id="serviceCalculatedLabel">= Rp 0</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="number" id="serviceValue" oninput="updateCharges()" min="0" step="any" placeholder="0"
+                                    class="w-16 bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <select id="serviceType" onchange="updateCharges()" class="bg-slate-200 text-slate-700 font-bold text-xs rounded-xl px-2 py-2 focus:outline-none">
+                                    <option value="percent">%</option>
+                                    <option value="fixed">Rp</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Delivery Fee / Ongkir / Biaya Lain -->
+                        <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/70">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-700">Ongkir / Biaya Lain</div>
+                                <div class="text-[11px] text-slate-400">Nominal tetap (Rp)</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-xs font-bold text-slate-400">Rp</span>
+                                <input type="number" id="deliveryValue" oninput="updateCharges()" min="0" step="any" placeholder="0"
+                                    class="w-24 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <!-- Discount / Voucher -->
+                        <div class="flex items-center justify-between gap-2 bg-emerald-50/70 p-2.5 rounded-2xl border border-emerald-200/80">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-emerald-800">Diskon / Voucher</div>
+                                <div class="text-[11px] text-emerald-600" id="discountCalculatedLabel">- Rp 0</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="number" id="discountValue" oninput="updateCharges()" min="0" step="any" placeholder="0"
+                                    class="w-16 bg-white border border-emerald-200 rounded-xl px-2 py-1.5 text-sm font-bold text-right text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <select id="discountType" onchange="updateCharges()" class="bg-emerald-200/70 text-emerald-800 font-bold text-xs rounded-xl px-2 py-2 focus:outline-none">
+                                    <option value="fixed">Rp</option>
+                                    <option value="percent">%</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini Subtotal Summary -->
+                    <div class="pt-3 border-t border-slate-200 space-y-1.5 text-xs">
+                        <div class="flex justify-between text-slate-500">
+                            <span>Subtotal Menu</span>
+                            <span class="font-semibold text-slate-700" id="summarySubtotal">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>Total Pajak & Biaya</span>
+                            <span class="font-semibold text-slate-700" id="summaryFees">+ Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-emerald-600">
+                            <span>Total Diskon</span>
+                            <span class="font-semibold" id="summaryDiscount">- Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-display font-extrabold text-slate-900 pt-1.5 border-t border-dashed border-slate-200">
+                            <span>Grand Total</span>
+                            <span class="text-brand-600" id="summaryGrandTotal">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Results CTA -->
+                <button onclick="switchTab('ringkasan')" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold rounded-2xl text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                    <span>Lihat Hasil & Pembagian Transfer</span>
+                </button>
+            </section>
+
+            <!-- TAB 3: RINGKASAN & PELUNASAN (SUMMARY & SETTLEMENT) -->
+            <section id="view-ringkasan" class="hidden space-y-4">
+
+                <!-- Share & Export Action Cards -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="copyWhatsAppSummary()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white p-3.5 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1.5 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+                        <span class="text-xs font-bold">Salin ke WhatsApp</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white p-3.5 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1.5 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+                        <span class="text-xs font-bold">Ekspor CSV / Sheets</span>
+                    </button>
+                </div>
+
+                <!-- Smart Settlement ("Siapa Bayar ke Siapa") -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-bold text-base flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+                            </span>
+                            Siapa Bayar ke Siapa
+                        </h2>
+                        <span class="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-slate-300">Otomatis</span>
+                    </div>
+
+                    <div id="settlementList" class="space-y-2.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Individual Breakdown Cards -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="font-display font-bold text-slate-800 text-base">Rincian Per Orang</h2>
+                        <span class="text-xs text-slate-500">Ketuk kartu untuk detail</span>
+                    </div>
+
+                    <div id="individualBreakdownList" class="space-y-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Bottom Android Navigation Bar (Footer) -->
+        <nav class="fixed bottom-0 left-0 right-0 z-30 max-w-lg mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex justify-around items-center shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+            <button onclick="switchTab('peserta')" id="nav-peserta" class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-2xl transition text-brand-600 bg-brand-50">
+                <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="text-[11px] font-bold">1. Peserta</span>
+            </button>
+            <button onclick="switchTab('item')" id="nav-item" class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
+                <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+                <span class="text-[11px] font-semibold">2. Pesanan</span>
+            </button>
+            <button onclick="switchTab('ringkasan')" id="nav-ringkasan" class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
+                <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                <span class="text-[11px] font-semibold">3. Ringkasan</span>
+            </button>
+        </nav>
+
+        <!-- MODAL: Data Management / Presets -->
+        <div id="actionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-lg text-slate-800">Kelola Data Tagihan</h3>
+                    <button onclick="closeActionMenu()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200" title="Tutup">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Semua perubahan otomatis tersimpan di perangkat Anda. Anda dapat memuat contoh data atau menghapus semua untuk memulai dari awal.
+                </p>
+                <div class="space-y-2.5 pt-1">
+                    <button onclick="loadSampleData()" class="w-full p-3.5 rounded-2xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-sm flex items-center gap-3 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                        </div>
+                        <div>
+                            <div>Muat Contoh Data (Makan Malam)</div>
+                            <div class="text-[11px] font-normal text-brand-600">Isi otomatis 4 teman, menu, pajak PB1 & diskon</div>
+                        </div>
+                    </button>
+
+                    <button onclick="resetAllData()" class="w-full p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold text-sm flex items-center gap-3 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                        </div>
+                        <div>
+                            <div>Kosongkan Semua (Mulai Baru)</div>
+                            <div class="text-[11px] font-normal text-rose-600">Hapus semua peserta, menu, dan biaya</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Bulk Add Items -->
+        <div id="bulkModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-lg text-slate-800">Tambah Banyak Item Sekaligus</h3>
+                    <button onclick="closeBulkAddModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200" title="Tutup">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500">
+                    Ketik atau tempel daftar pesanan dari struk (1 baris per item). Format: <span class="font-mono bg-slate-100 px-1 rounded">Nama Menu, Harga</span> atau <span class="font-mono bg-slate-100 px-1 rounded">Nama Menu, Harga, Qty</span>
+                </p>
+                <textarea id="bulkItemsInput" rows="5" placeholder="Ayam Bakar, 32000, 2&#10;Es Teh Manis, 8000, 3&#10;Tahu Crispy, 18000" 
+                    class="w-full bg-slate-100 border border-slate-200 rounded-2xl p-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeBulkAddModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">Batal</button>
+                    <button onclick="processBulkAdd()" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm">Masukkan Semua</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+            <div class="bg-slate-900/95 text-white px-4 py-2 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 backdrop-blur-md whitespace-nowrap">
+                <svg class="w-4 h-4 text-brand-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                <span id="toastMessage">Berhasil disalin!</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // INLINE SVG ICONS HELPER (100% ANTI-RUSAK)
+        // ==========================================
+        const ICONS = {
+            x: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+            trash: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>',
+            checkCircle: '<svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>',
+            utensils: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+            usersSmall: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+            alert: '<svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+            arrowRight: '<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+            chevronDown: '<svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+        };
+
+        // ==========================================
+        // STATE MANAGEMENT & INITIALIZATION
+        // ==========================================
+        const STORAGE_KEY = 'patungan_split_bill_v1';
+        
+        const AVATAR_COLORS = [
+            'bg-emerald-100 text-emerald-700 border-emerald-200',
+            'bg-blue-100 text-blue-700 border-blue-200',
+            'bg-amber-100 text-amber-700 border-amber-200',
+            'bg-purple-100 text-purple-700 border-purple-200',
+            'bg-rose-100 text-rose-700 border-rose-200',
+            'bg-cyan-100 text-cyan-700 border-cyan-200',
+            'bg-indigo-100 text-indigo-700 border-indigo-200',
+            'bg-orange-100 text-orange-700 border-orange-200'
+        ];
+
+        let state = {
+            title: 'Makan Malam & Kopi',
+            date: new Date().toISOString().split('T')[0],
+            participants: [],
+            items: [],
+            equalSplitAll: false,
+            chargeDistribution: 'proportional',
+            charges: {
+                taxValue: 10,
+                taxType: 'percent',
+                serviceValue: 5,
+                serviceType: 'percent',
+                deliveryValue: 0,
+                discountValue: 0,
+                discountType: 'fixed'
+            }
+        };
+
+        function uid() {
+            return 'id_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function formatRp(amount) {
+            const num = Math.round(amount || 0);
+            const prefix = num < 0 ? '-Rp ' : 'Rp ';
+            return prefix + Math.abs(num).toLocaleString('id-ID');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        // ==========================================
+        // SAMPLE DATA & PERSISTENCE
+        // ==========================================
+        function getDefaultSampleState() {
+            const p1 = uid(), p2 = uid(), p3 = uid(), p4 = uid();
+            return {
+                title: 'Makan Malam & Kopi Bareng',
+                date: new Date().toISOString().split('T')[0],
+                participants: [
+                    { id: p1, name: 'Andi', paid: 250000, colorIndex: 0 },
+                    { id: p2, name: 'Budi', paid: 0, colorIndex: 1 },
+                    { id: p3, name: 'Citra', paid: 50000, colorIndex: 2 },
+                    { id: p4, name: 'Dina', paid: 0, colorIndex: 3 }
+                ],
+                items: [
+                    { id: uid(), name: 'Nasi Goreng Spesial', price: 42000, qty: 2, sharedBy: [p1, p2] },
+                    { id: uid(), name: 'Ayam Bakar Madu', price: 48000, qty: 1, sharedBy: [p3] },
+                    { id: uid(), name: 'Pasta Carbonara', price: 55000, qty: 1, sharedBy: [p4] },
+                    { id: uid(), name: 'Platter Gorengan (Sharing)', price: 36000, qty: 1, sharedBy: [p1, p2, p3, p4] },
+                    { id: uid(), name: 'Es Kopi Susu Gula Aren', price: 22000, qty: 3, sharedBy: [p1, p3, p4] }
+                ],
+                equalSplitAll: false,
+                chargeDistribution: 'proportional',
+                charges: {
+                    taxValue: 10,
+                    taxType: 'percent',
+                    serviceValue: 5,
+                    serviceType: 'percent',
+                    deliveryValue: 0,
+                    discountValue: 25000,
+                    discountType: 'fixed'
+                }
+            };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('LocalStorage tidak tersedia:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                } else {
+                    state = getDefaultSampleState();
+                }
+            } catch (e) {
+                state = getDefaultSampleState();
+            }
+        }
+
+        function loadSampleData() {
+            state = getDefaultSampleState();
+            saveState();
+            syncInputsFromState();
+            renderAll();
+            closeActionMenu();
+            showToast('Contoh data makan malam dimuat');
+        }
+
+        function resetAllData() {
+            state = {
+                title: 'Patungan Baru',
+                date: new Date().toISOString().split('T')[0],
+                participants: [],
+                items: [],
+                equalSplitAll: false,
+                chargeDistribution: 'proportional',
+                charges: {
+                    taxValue: 0,
+                    taxType: 'percent',
+                    serviceValue: 0,
+                    serviceType: 'percent',
+                    deliveryValue: 0,
+                    discountValue: 0,
+                    discountType: 'fixed'
+                }
+            };
+            saveState();
+            syncInputsFromState();
+            renderAll();
+            closeActionMenu();
+            switchTab('peserta');
+            showToast('Semua data telah dikosongkan');
+        }
+
+        // ==========================================
+        // CORE SPREADSHEET CALCULATION ENGINE
+        // ==========================================
+        function calculateBill() {
+            const people = state.participants;
+            const numPeople = people.length;
+
+            let itemsSubtotal = 0;
+            const personBase = {};
+            const personItemsDetail = {};
+
+            people.forEach(p => {
+                personBase[p.id] = 0;
+                personItemsDetail[p.id] = [];
+            });
+
+            state.items.forEach(item => {
+                const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                itemsSubtotal += rowTotal;
+
+                let activeSharers = [];
+                if (state.equalSplitAll) {
+                    activeSharers = people.map(p => p.id);
+                } else {
+                    activeSharers = (item.sharedBy || []).filter(id => personBase.hasOwnProperty(id));
+                }
+
+                if (activeSharers.length > 0 && rowTotal > 0) {
+                    const sharePerPerson = rowTotal / activeSharers.length;
+                    activeSharers.forEach(pid => {
+                        personBase[pid] += sharePerPerson;
+                        personItemsDetail[pid].push({
+                            name: item.name,
+                            qty: item.qty,
+                            rowTotal: rowTotal,
+                            sharedCount: activeSharers.length,
+                            myShare: sharePerPerson
+                        });
+                    });
+                }
+            });
+
+            const c = state.charges;
+            const serviceAmount = c.serviceType === 'percent' 
+                ? itemsSubtotal * ((Number(c.serviceValue) || 0) / 100) 
+                : (Number(c.serviceValue) || 0);
+
+            const taxableBase = itemsSubtotal + serviceAmount;
+            const taxAmount = c.taxType === 'percent' 
+                ? taxableBase * ((Number(c.taxValue) || 0) / 100) 
+                : (Number(c.taxValue) || 0);
+
+            const deliveryAmount = Number(c.deliveryValue) || 0;
+
+            const discountAmount = c.discountType === 'percent' 
+                ? itemsSubtotal * ((Number(c.discountValue) || 0) / 100) 
+                : (Number(c.discountValue) || 0);
+
+            const totalFees = taxAmount + serviceAmount + deliveryAmount;
+            const grandTotal = Math.max(0, itemsSubtotal + totalFees - discountAmount);
+
+            const breakdown = people.map(p => {
+                const base = personBase[p.id] || 0;
+                let weight = 0;
+
+                if (numPeople > 0) {
+                    if (state.chargeDistribution === 'equal' || itemsSubtotal === 0) {
+                        weight = 1 / numPeople;
+                    } else {
+                        weight = base / itemsSubtotal;
+                    }
+                }
+
+                const myTax = taxAmount * weight;
+                const myService = serviceAmount * weight;
+                const myDelivery = deliveryAmount * weight;
+                const myDiscount = discountAmount * weight;
+
+                const myTotalBill = Math.max(0, base + myTax + myService + myDelivery - myDiscount);
+                const myPaid = Number(p.paid) || 0;
+                const netBalance = myPaid - myTotalBill;
+
+                return {
+                    id: p.id,
+                    name: p.name,
+                    colorIndex: p.colorIndex,
+                    itemsDetail: personItemsDetail[p.id],
+                    baseSubtotal: base,
+                    tax: myTax,
+                    service: myService,
+                    delivery: myDelivery,
+                    discount: myDiscount,
+                    totalBill: myTotalBill,
+                    paid: myPaid,
+                    netBalance: netBalance
+                };
+            });
+
+            const totalPaid = people.reduce((sum, p) => sum + (Number(p.paid) || 0), 0);
+            const settlements = computeSmartSettlements(breakdown);
+
+            const unassignedItems = state.items.filter(item => {
+                if (state.equalSplitAll) return false;
+                const valid = (item.sharedBy || []).filter(id => personBase.hasOwnProperty(id));
+                return valid.length === 0 && (Number(item.price) * Number(item.qty)) > 0;
+            });
+
+            return {
+                itemsSubtotal,
+                taxAmount,
+                serviceAmount,
+                deliveryAmount,
+                discountAmount,
+                totalFees,
+                grandTotal,
+                totalPaid,
+                breakdown,
+                settlements,
+                unassignedItemsCount: unassignedItems.length
+            };
+        }
+
+        function computeSmartSettlements(breakdown) {
+            let debtors = [];
+            let creditors = [];
+
+            breakdown.forEach(p => {
+                const bal = Math.round(p.netBalance);
+                if (bal < -1) {
+                    debtors.push({ id: p.id, name: p.name, amount: Math.abs(bal) });
+                } else if (bal > 1) {
+                    creditors.push({ id: p.id, name: p.name, amount: bal });
+                }
+            });
+
+            debtors.sort((a, b) => b.amount - a.amount);
+            creditors.sort((a, b) => b.amount - a.amount);
+
+            const transactions = [];
+            let i = 0, j = 0;
+
+            while (i < debtors.length && j < creditors.length) {
+                const debtor = debtors[i];
+                const creditor = creditors[j];
+                const transferAmount = Math.min(debtor.amount, creditor.amount);
+
+                if (transferAmount > 0) {
+                    transactions.push({
+                        from: debtor.name,
+                        to: creditor.name,
+                        amount: transferAmount
+                    });
+                }
+
+                debtor.amount -= transferAmount;
+                creditor.amount -= transferAmount;
+
+                if (debtor.amount <= 1) i++;
+                if (creditor.amount <= 1) j++;
+            }
+
+            return transactions;
+        }
+
+        // ==========================================
+        // USER ACTIONS & MUTATIONS
+        // ==========================================
+        function updateBillMeta() {
+            state.title = document.getElementById('billTitle').value;
+            state.date = document.getElementById('billDate').value;
+            saveState();
+        }
+
+        function addParticipant(e) {
+            e.preventDefault();
+            const input = document.getElementById('newPersonName');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const newId = uid();
+            const colorIndex = state.participants.length % AVATAR_COLORS.length;
+            state.participants.push({
+                id: newId,
+                name: name,
+                paid: 0,
+                colorIndex: colorIndex
+            });
+
+            input.value = '';
+            saveState();
+            renderAll();
+            showToast(`${name} ditambahkan`);
+        }
+
+        function removeParticipant(id) {
+            state.participants = state.participants.filter(p => p.id !== id);
+            state.items.forEach(item => {
+                if (item.sharedBy) {
+                    item.sharedBy = item.sharedBy.filter(pid => pid !== id);
+                }
+            });
+            saveState();
+            renderAll();
+        }
+
+        function updatePaidAmount(id, val) {
+            const person = state.participants.find(p => p.id === id);
+            if (person) {
+                person.paid = Math.max(0, Number(val) || 0);
+                saveState();
+                renderHeaderAndSummaryOnly();
+            }
+        }
+
+        function autoFillSinglePayer() {
+            if (state.participants.length === 0) {
+                showToast('Tambahkan peserta terlebih dahulu');
+                return;
+            }
+            const calc = calculateBill();
+            const targetTotal = Math.round(calc.grandTotal);
+            
+            let payer = state.participants.find(p => p.paid > 0) || state.participants[0];
+            state.participants.forEach(p => {
+                p.paid = (p.id === payer.id) ? targetTotal : 0;
+            });
+            saveState();
+            renderAll();
+            showToast(`Tagihan penuh dicatat dibayar oleh ${payer.name}`);
+        }
+
+        function addItem(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('newItemName');
+            const priceEl = document.getElementById('newItemPrice');
+            const qtyEl = document.getElementById('newItemQty');
+
+            const name = nameEl.value.trim();
+            const price = Number(priceEl.value) || 0;
+            const qty = Number(qtyEl.value) || 1;
+
+            if (!name) return;
+
+            const defaultShared = state.participants.length === 1 ? [state.participants[0].id] : [];
+
+            state.items.unshift({
+                id: uid(),
+                name: name,
+                price: price,
+                qty: qty,
+                sharedBy: defaultShared
+            });
+
+            nameEl.value = '';
+            priceEl.value = '';
+            qtyEl.value = '1';
+            nameEl.focus();
+
+            saveState();
+            renderAll();
+            showToast('Item ditambahkan');
+        }
+
+        function deleteItem(itemId) {
+            state.items = state.items.filter(i => i.id !== itemId);
+            saveState();
+            renderAll();
+        }
+
+        function updateItemField(itemId, field, value) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (field === 'name') {
+                item.name = value;
+            } else if (field === 'price') {
+                item.price = Math.max(0, Number(value) || 0);
+            } else if (field === 'qty') {
+                item.qty = Math.max(0.1, Number(value) || 1);
+            }
+            saveState();
+            
+            const subtotalEl = document.getElementById(`item-sub-${itemId}`);
+            if (subtotalEl) {
+                subtotalEl.textContent = formatRp(item.price * item.qty);
+            }
+            renderHeaderAndSummaryOnly();
+        }
+
+        function toggleItemSharer(itemId, personId) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+            if (!item.sharedBy) item.sharedBy = [];
+
+            const idx = item.sharedBy.indexOf(personId);
+            if (idx > -1) {
+                item.sharedBy.splice(idx, 1);
+            } else {
+                item.sharedBy.push(personId);
+            }
+            saveState();
+            renderAll();
+        }
+
+        function toggleItemSelectAll(itemId) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+            const allIds = state.participants.map(p => p.id);
+            const isAllSelected = allIds.length > 0 && allIds.every(id => (item.sharedBy || []).includes(id));
+
+            item.sharedBy = isAllSelected ? [] : [...allIds];
+            saveState();
+            renderAll();
+        }
+
+        function toggleEqualSplitAll() {
+            state.equalSplitAll = document.getElementById('equalSplitAllToggle').checked;
+            saveState();
+            renderAll();
+        }
+
+        function setChargeDistribution(method) {
+            state.chargeDistribution = method;
+            saveState();
+            renderAll();
+        }
+
+        function updateCharges() {
+            state.charges.taxValue = Number(document.getElementById('taxValue').value) || 0;
+            state.charges.taxType = document.getElementById('taxType').value;
+            state.charges.serviceValue = Number(document.getElementById('serviceValue').value) || 0;
+            state.charges.serviceType = document.getElementById('serviceType').value;
+            state.charges.deliveryValue = Number(document.getElementById('deliveryValue').value) || 0;
+            state.charges.discountValue = Number(document.getElementById('discountValue').value) || 0;
+            state.charges.discountType = document.getElementById('discountType').value;
+
+            saveState();
+            renderHeaderAndSummaryOnly();
+        }
+
+        function openBulkAddModal() {
+            document.getElementById('bulkModal').classList.remove('hidden');
+            document.getElementById('bulkItemsInput').focus();
+        }
+        function closeBulkAddModal() {
+            document.getElementById('bulkModal').classList.add('hidden');
+        }
+        function processBulkAdd() {
+            const raw = document.getElementById('bulkItemsInput').value.trim();
+            if (!raw) {
+                closeBulkAddModal();
+                return;
+            }
+            const lines = raw.split('\n');
+            let addedCount = 0;
+
+            lines.forEach(line => {
+                const parts = line.split(',').map(s => s.trim());
+                if (parts.length >= 2 && parts[0]) {
+                    const name = parts[0];
+                    const price = Number(parts[1].replace(/[^0-9.-]+/g, '')) || 0;
+                    const qty = parts[2] ? (Number(parts[2]) || 1) : 1;
+                    if (price > 0) {
+                        state.items.push({
+                            id: uid(),
+                            name,
+                            price,
+                            qty,
+                            sharedBy: []
+                        });
+                        addedCount++;
+                    }
+                }
+            });
+
+            document.getElementById('bulkItemsInput').value = '';
+            closeBulkAddModal();
+            saveState();
+            renderAll();
+            showToast(`${addedCount} item berhasil ditambahkan`);
+        }
+
+        function openActionMenu() {
+            document.getElementById('actionModal').classList.remove('hidden');
+        }
+        function closeActionMenu() {
+            document.getElementById('actionModal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // NAVIGATION TABS
+        // ==========================================
+        function switchTab(tabName) {
+            ['peserta', 'item', 'ringkasan'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.add('text-brand-600', 'bg-brand-50', 'font-bold');
+                    btn.classList.remove('text-slate-500');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('text-brand-600', 'bg-brand-50', 'font-bold');
+                    btn.classList.add('text-slate-500');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderAll();
+        }
+
+        // ==========================================
+        // RENDERING FUNCTIONS
+        // ==========================================
+        function syncInputsFromState() {
+            document.getElementById('billTitle').value = state.title || '';
+            document.getElementById('billDate').value = state.date || '';
+            document.getElementById('equalSplitAllToggle').checked = !!state.equalSplitAll;
+
+            document.getElementById('taxValue').value = state.charges.taxValue || '';
+            document.getElementById('taxType').value = state.charges.taxType || 'percent';
+            document.getElementById('serviceValue').value = state.charges.serviceValue || '';
+            document.getElementById('serviceType').value = state.charges.serviceType || 'percent';
+            document.getElementById('deliveryValue').value = state.charges.deliveryValue || '';
+            document.getElementById('discountValue').value = state.charges.discountValue || '';
+            document.getElementById('discountType').value = state.charges.discountType || 'fixed';
+        }
+
+        function renderAll() {
+            const calc = calculateBill();
+            renderHeader(calc);
+            renderParticipants(calc);
+            renderItems(calc);
+            renderChargesSummary(calc);
+            renderSummaryAndSettlement(calc);
+        }
+
+        function renderHeaderAndSummaryOnly() {
+            const calc = calculateBill();
+            renderHeader(calc);
+            renderPaymentStatusBanner(calc);
+            renderChargesSummary(calc);
+            renderSummaryAndSettlement(calc);
+        }
+
+        function renderHeader(calc) {
+            document.getElementById('headerPeopleCount').textContent = `${state.participants.length} Org`;
+            document.getElementById('headerItemCount').textContent = `• ${state.items.length} Item`;
+            document.getElementById('headerGrandTotal').textContent = `Total: ${formatRp(calc.grandTotal)}`;
+        }
+
+        function renderParticipants(calc) {
+            const listEl = document.getElementById('participantsList');
+            const payersEl = document.getElementById('payersList');
+            document.getElementById('participantBadge').textContent = `${state.participants.length} orang`;
+
+            if (state.participants.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-5 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        <p class="text-xs text-slate-500">Belum ada peserta. Tambahkan nama teman-teman yang ikut patungan di atas.</p>
+                    </div>`;
+                payersEl.innerHTML = `<p class="text-xs text-slate-400 italic">Tambahkan peserta dulu untuk mencatat talangan.</p>`;
+                renderPaymentStatusBanner(calc);
+                return;
+            }
+
+            listEl.innerHTML = `<div class="flex flex-wrap gap-2">` + state.participants.map(p => {
+                const colorClass = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length];
+                const initial = p.name.charAt(0).toUpperCase();
+                return `
+                    <div class="inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full border ${colorClass} shadow-2xs max-w-full">
+                        <span class="w-5 h-5 rounded-full bg-white/80 font-display font-bold text-[11px] flex items-center justify-center shrink-0">${initial}</span>
+                        <span class="text-xs font-bold truncate max-w-[110px]">${escapeHtml(p.name)}</span>
+                        <button onclick="removeParticipant('${p.id}')" class="hover:bg-black/10 rounded-full p-0.5 transition shrink-0 flex items-center justify-center" title="Hapus">
+                            ${ICONS.x}
+                        </button>
+                    </div>`;
+            }).join('') + `</div>`;
+
+            payersEl.innerHTML = state.participants.map(p => {
+                const colorClass = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length];
+                const initial = p.name.charAt(0).toUpperCase();
+                return `
+                    <div class="flex items-center justify-between gap-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/70">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-xl border ${colorClass} font-display font-bold text-xs flex items-center justify-center shrink-0">${initial}</span>
+                            <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs font-bold text-slate-400">Rp</span>
+                            <input type="number" value="${p.paid || ''}" oninput="updatePaidAmount('${p.id}', this.value)" placeholder="0" min="0"
+                                class="w-24 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-sm font-bold text-right text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>`;
+            }).join('');
+
+            renderPaymentStatusBanner(calc);
+        }
+
+        function renderPaymentStatusBanner(calc) {
+            const banner = document.getElementById('paymentStatusBanner');
+            const diff = Math.round(calc.totalPaid - calc.grandTotal);
+
+            if (calc.grandTotal === 0 && calc.totalPaid === 0) {
+                banner.className = 'mt-3 p-3 rounded-2xl text-xs font-medium bg-slate-100 text-slate-600 flex items-center justify-between gap-2';
+                banner.innerHTML = `<span>Total Talangan: <b>Rp 0</b></span><span>Menunggu item</span>`;
+                return;
+            }
+
+            if (Math.abs(diff) <= 1) {
+                banner.className = 'mt-3 p-3 rounded-2xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between gap-2';
+                banner.innerHTML = `
+                    <span class="flex items-center gap-1.5">${ICONS.checkCircle} Total Talangan Pas!</span>
+                    <span class="shrink-0">${formatRp(calc.totalPaid)}</span>`;
+            } else if (diff < 0) {
+                banner.className = 'mt-3 p-3 rounded-2xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 flex items-center justify-between gap-2';
+                banner.innerHTML = `
+                    <span>Kurang: <b>${formatRp(Math.abs(diff))}</b></span>
+                    <span class="shrink-0">Total: ${formatRp(calc.totalPaid)}</span>`;
+            } else {
+                banner.className = 'mt-3 p-3 rounded-2xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 flex items-center justify-between gap-2';
+                banner.innerHTML = `
+                    <span>Lebih: <b>+${formatRp(diff)}</b></span>
+                    <span class="shrink-0">Total: ${formatRp(calc.totalPaid)}</span>`;
+            }
+        }
+
+        function renderItems(calc) {
+            const container = document.getElementById('itemsContainer');
+
+            const propBtn = document.getElementById('distProportionalBtn');
+            const eqBtn = document.getElementById('distEqualBtn');
+            const helper = document.getElementById('distHelperText');
+
+            if (state.chargeDistribution === 'proportional') {
+                propBtn.className = 'py-2 px-2 rounded-xl transition text-center bg-white text-slate-900 shadow-xs';
+                eqBtn.className = 'py-2 px-2 rounded-xl transition text-center text-slate-500 hover:text-slate-700';
+                helper.textContent = 'Pajak & diskon dihitung sesuai persentase belanja masing-masing orang (paling adil).';
+            } else {
+                eqBtn.className = 'py-2 px-2 rounded-xl transition text-center bg-white text-slate-900 shadow-xs';
+                propBtn.className = 'py-2 px-2 rounded-xl transition text-center text-slate-500 hover:text-slate-700';
+                helper.textContent = 'Pajak, ongkir & diskon dibagi sama rata ke semua peserta.';
+            }
+
+            if (state.items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                            ${ICONS.utensils}
+                        </div>
+                        <h3 class="font-display font-bold text-sm text-slate-700">Belum Ada Pesanan</h3>
+                        <p class="text-xs text-slate-400 mt-1">Tambahkan menu makanan/minuman atau biaya pengeluaran di formulir atas.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = state.items.map(item => {
+                const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                const validSharers = (item.sharedBy || []).filter(id => state.participants.some(p => p.id === id));
+                const isUnassigned = !state.equalSplitAll && validSharers.length === 0;
+                const isAllSelected = state.participants.length > 0 && state.participants.every(p => validSharers.includes(p.id));
+
+                let sharersUI = '';
+                if (state.equalSplitAll) {
+                    sharersUI = `
+                        <div class="text-[11px] font-medium text-brand-700 bg-brand-50 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                            ${ICONS.usersSmall}
+                            <span>Dibagi rata ke semua (${state.participants.length} orang)</span>
+                        </div>`;
+                } else if (state.participants.length === 0) {
+                    sharersUI = `<div class="text-[11px] text-amber-600">Tambahkan peserta di Tab 1 untuk membagi item ini.</div>`;
+                } else {
+                    const chips = state.participants.map(p => {
+                        const checked = validSharers.includes(p.id);
+                        return `
+                            <button type="button" onclick="toggleItemSharer('${item.id}', '${p.id}')" 
+                                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 max-w-full ${
+                                    checked 
+                                    ? 'bg-brand-600 text-white border-brand-600 shadow-2xs' 
+                                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                }">
+                                <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] shrink-0 ${checked ? 'bg-white text-brand-700' : 'bg-slate-200 text-slate-500'}">
+                                    ${checked ? '✓' : ''}
+                                </span>
+                                <span class="truncate max-w-[100px]">${escapeHtml(p.name)}</span>
+                            </button>`;
+                    }).join('');
+
+                    sharersUI = `
+                        <div class="pt-2.5 border-t border-slate-100">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-[11px] font-semibold ${isUnassigned ? 'text-rose-600' : 'text-slate-500'}">
+                                    ${isUnassigned ? '⚠️ Pilih pemesan item ini:' : `Dibagi ${validSharers.length} org (${formatRp(rowTotal / validSharers.length)}/org):`}
+                                </span>
+                                <button type="button" onclick="toggleItemSelectAll('${item.id}')" class="text-[11px] font-bold text-brand-600 hover:underline shrink-0">
+                                    ${isAllSelected ? 'Batal Semua' : 'Pilih Semua'}
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${chips}
+                            </div>
+                        </div>`;
+                }
+
+                return `
+                    <div class="bg-white rounded-3xl p-3.5 shadow-sm border ${isUnassigned ? 'border-rose-300 ring-2 ring-rose-500/10' : 'border-slate-200/80'} space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <input type="text" value="${escapeHtml(item.name)}" onchange="updateItemField('${item.id}', 'name', this.value)"
+                                class="font-display font-bold text-sm text-slate-800 bg-transparent border-b border-transparent focus:border-brand-500 focus:outline-none flex-1 min-w-0 py-0.5">
+                            <button onclick="deleteItem('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition shrink-0" title="Hapus Item">
+                                ${ICONS.trash}
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                            <div class="col-span-5 min-w-0">
+                                <span class="block text-[10px] text-slate-400 font-medium">Harga</span>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[11px] text-slate-400">Rp</span>
+                                    <input type="number" value="${item.price}" oninput="updateItemField('${item.id}', 'price', this.value)" min="0"
+                                        class="w-full min-w-0 bg-transparent text-xs font-bold text-slate-700 focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="col-span-3 border-x border-slate-200 px-1.5 min-w-0">
+                                <span class="block text-[10px] text-slate-400 font-medium text-center">Qty</span>
+                                <input type="number" value="${item.qty}" oninput="updateItemField('${item.id}', 'qty', this.value)" min="0.1" step="any"
+                                    class="w-full min-w-0 bg-transparent text-xs font-bold text-slate-700 text-center focus:outline-none">
+                            </div>
+                            <div class="col-span-4 text-right min-w-0">
+                                <span class="block text-[10px] text-slate-400 font-medium">Subtotal</span>
+                                <span id="item-sub-${item.id}" class="text-xs font-display font-extrabold text-slate-900 truncate block">${formatRp(rowTotal)}</span>
+                            </div>
+                        </div>
+
+                        ${sharersUI}
+                    </div>`;
+            }).join('');
+        }
+
+        function renderChargesSummary(calc) {
+            document.getElementById('taxCalculatedLabel').textContent = `= ${formatRp(calc.taxAmount)}`;
+            document.getElementById('serviceCalculatedLabel').textContent = `= ${formatRp(calc.serviceAmount)}`;
+            document.getElementById('discountCalculatedLabel').textContent = `- ${formatRp(calc.discountAmount)}`;
+
+            document.getElementById('summarySubtotal').textContent = formatRp(calc.itemsSubtotal);
+            document.getElementById('summaryFees').textContent = `+ ${formatRp(calc.totalFees)}`;
+            document.getElementById('summaryDiscount').textContent = `- ${formatRp(calc.discountAmount)}`;
+            document.getElementById('summaryGrandTotal').textContent = formatRp(calc.grandTotal);
+        }
+
+        function renderSummaryAndSettlement(calc) {
+            const settlementEl = document.getElementById('settlementList');
+            const breakdownEl = document.getElementById('individualBreakdownList');
+
+            if (state.participants.length === 0) {
+                settlementEl.innerHTML = `<p class="text-xs text-slate-400">Belum ada peserta untuk dihitung.</p>`;
+                breakdownEl.innerHTML = '';
+                return;
+            }
+
+            let warningHtml = '';
+            if (calc.unassignedItemsCount > 0) {
+                warningHtml = `
+                    <div class="bg-amber-500/20 border border-amber-400/30 rounded-2xl p-2.5 text-xs text-amber-200 flex items-center gap-2 mb-2">
+                        ${ICONS.alert}
+                        <span>Ada <b>${calc.unassignedItemsCount} item</b> yang belum dipilih pemesannya di Tab 2.</span>
+                    </div>`;
+            }
+
+            if (calc.settlements.length === 0) {
+                settlementEl.innerHTML = warningHtml + `
+                    <div class="bg-white/10 rounded-2xl p-3.5 text-center">
+                        <p class="text-xs text-slate-200 font-medium">
+                            ${calc.grandTotal === 0 ? 'Belum ada tagihan.' : 'Semua sudah lunas / pas! Tidak perlu transfer.'}
+                        </p>
+                    </div>`;
+            } else {
+                settlementEl.innerHTML = warningHtml + calc.settlements.map(tx => `
+                    <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 text-xs">
+                            <span class="font-bold text-rose-300 truncate">${escapeHtml(tx.from)}</span>
+                            ${ICONS.arrowRight}
+                            <span class="font-bold text-emerald-300 truncate">${escapeHtml(tx.to)}</span>
+                        </div>
+                        <span class="font-display font-extrabold text-sm text-white bg-brand-600/80 px-2.5 py-1 rounded-xl shrink-0">
+                            ${formatRp(tx.amount)}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            breakdownEl.innerHTML = calc.breakdown.map(p => {
+                const colorClass = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length];
+                const initial = p.name.charAt(0).toUpperCase();
+                const net = Math.round(p.netBalance);
+
+                let statusBadge = '';
+                if (net < -1) {
+                    statusBadge = `<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full">Kurang ${formatRp(Math.abs(net))}</span>`;
+                } else if (net > 1) {
+                    statusBadge = `<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">Lebih +${formatRp(net)}</span>`;
+                } else {
+                    statusBadge = `<span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">Lunas / Pas</span>`;
+                }
+
+                const itemsRows = p.itemsDetail.length > 0 
+                    ? p.itemsDetail.map(d => `
+                        <div class="flex justify-between text-[11px] text-slate-600">
+                            <span class="truncate pr-2">${escapeHtml(d.name)} ${d.sharedCount > 1 ? `<span class="text-slate-400">(÷${d.sharedCount})</span>` : ''}</span>
+                            <span class="font-medium shrink-0">${formatRp(d.myShare)}</span>
+                        </div>`).join('')
+                    : `<div class="text-[11px] text-slate-400 italic">Tidak ada pesanan pribadi</div>`;
+
+                return `
+                    <details class="group bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden" open>
+                        <summary class="p-4 flex items-center justify-between gap-3 cursor-pointer list-none select-none">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-10 h-10 rounded-2xl border ${colorClass} font-display font-extrabold text-sm flex items-center justify-center shrink-0">${initial}</span>
+                                <div class="min-w-0">
+                                    <div class="font-display font-bold text-slate-900 text-sm truncate">${escapeHtml(p.name)}</div>
+                                    <div class="text-xs text-slate-500">Total Tagihan: <b class="text-slate-800">${formatRp(p.totalBill)}</b></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${statusBadge}
+                                ${ICONS.chevronDown}
+                            </div>
+                        </summary>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/50 space-y-2">
+                            <div class="space-y-1">
+                                ${itemsRows}
+                            </div>
+                            <div class="pt-2 border-t border-dashed border-slate-200 space-y-1 text-[11px]">
+                                <div class="flex justify-between text-slate-500">
+                                    <span>Subtotal Pesanan</span>
+                                    <span>${formatRp(p.baseSubtotal)}</span>
+                                </div>
+                                ${(p.tax + p.service + p.delivery) > 0 ? `
+                                <div class="flex justify-between text-slate-500">
+                                    <span>Pajak, Service & Ongkir</span>
+                                    <span>+ ${formatRp(p.tax + p.service + p.delivery)}</span>
+                                </div>` : ''}
+                                ${p.discount > 0 ? `
+                                <div class="flex justify-between text-emerald-600">
+                                    <span>Potongan Diskon</span>
+                                    <span>- ${formatRp(p.discount)}</span>
+                                </div>` : ''}
+                                <div class="flex justify-between font-bold text-slate-800 pt-1">
+                                    <span>Total Bagian ${escapeHtml(p.name)}</span>
+                                    <span>${formatRp(p.totalBill)}</span>
+                                </div>
+                                <div class="flex justify-between text-slate-500">
+                                    <span>Sudah Dibayar (Talangan)</span>
+                                    <span>${formatRp(p.paid)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </details>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // EXPORT: WHATSAPP & CSV (GOOGLE SHEETS)
+        // ==========================================
+        function copyWhatsAppSummary() {
+            const calc = calculateBill();
+            if (state.participants.length === 0) {
+                showToast('Tambahkan peserta terlebih dahulu');
+                return;
+            }
+
+            let lines = [];
+            lines.push(`🧾 *PATUNGAN: ${state.title.toUpperCase()}*`);
+            if (state.date) lines.push(`📅 Tanggal: ${state.date}`);
+            lines.push(`💰 *Total Tagihan: ${formatRp(calc.grandTotal)}*`);
+            lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+
+            lines.push(`📋 *RINCIAN PER ORANG:*`);
+            calc.breakdown.forEach(p => {
+                const net = Math.round(p.netBalance);
+                let statusStr = '✅ Pas';
+                if (net < -1) statusStr = `🔴 Kurang ${formatRp(Math.abs(net))}`;
+                else if (net > 1) statusStr = `🟢 Lebih ${formatRp(net)}`;
+
+                lines.push(`• *${p.name}*: ${formatRp(p.totalBill)} (Bayar: ${formatRp(p.paid)}) → ${statusStr}`);
+            });
+
+            if (calc.settlements.length > 0) {
+                lines.push(``);
+                lines.push(`💸 *INSTRUKSI TRANSFER:*`);
+                calc.settlements.forEach(tx => {
+                    lines.push(`👉 *${tx.from}* transfer *${formatRp(tx.amount)}* ke *${tx.to}*`);
+                });
+            }
+
+            lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+            lines.push(`_Dihitung dengan Aplikasi Patungan_`);
+
+            const text = lines.join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Ringkasan WhatsApp disalin!');
+            } catch (err) {
+                showToast('Gagal menyalin teks');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function exportToCSV() {
+            const calc = calculateBill();
+            if (state.participants.length === 0) {
+                showToast('Tidak ada data untuk diekspor');
+                return;
+            }
+
+            let rows = [];
+            rows.push(['Judul Acara', state.title]);
+            rows.push(['Tanggal', state.date]);
+            rows.push([]);
+
+            const peopleNames = state.participants.map(p => p.name);
+            rows.push(['DAFTAR ITEM', 'Harga Satuan', 'Qty', 'Subtotal', ...peopleNames]);
+
+            state.items.forEach(item => {
+                const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                const activeSharers = state.equalSplitAll 
+                    ? state.participants.map(p => p.id)
+                    : (item.sharedBy || []).filter(id => state.participants.some(p => p.id === id));
+                const perShare = activeSharers.length > 0 ? Math.round(rowTotal / activeSharers.length) : 0;
+
+                const personCols = state.participants.map(p => activeSharers.includes(p.id) ? perShare : 0);
+                rows.push([item.name, item.price, item.qty, rowTotal, ...personCols]);
+            });
+
+            rows.push([]);
+            rows.push(['RINGKASAN PER ORANG', 'Subtotal Pesanan', 'Pajak/Service/Ongkir', 'Diskon', 'Total Tagihan', 'Sudah Dibayar', 'Selisih (Net)']);
+            calc.breakdown.forEach(p => {
+                rows.push([
+                    p.name,
+                    Math.round(p.baseSubtotal),
+                    Math.round(p.tax + p.service + p.delivery),
+                    Math.round(p.discount),
+                    Math.round(p.totalBill),
+                    Math.round(p.paid),
+                    Math.round(p.netBalance)
+                ]);
+            });
+
+            rows.push([]);
+            rows.push(['INSTRUKSI TRANSFER', 'Dari', 'Ke', 'Nominal']);
+            calc.settlements.forEach(tx => {
+                rows.push(['Transfer', tx.from, tx.to, Math.round(tx.amount)]);
+            });
+
+            const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            const safeTitle = (state.title || 'patungan').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `${safeTitle}-${state.date || 'splitbill'}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('File CSV siap dibuka di Sheets / Excel');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            syncInputsFromState();
+            renderAll();
+        });
+    </script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+
+</body>
+</html>
