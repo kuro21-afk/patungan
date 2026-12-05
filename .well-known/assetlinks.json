@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.kuro21_afk.patungan",
+        "sha256_cert_fingerprints": ["D5:28:5C:E3:28:0C:7C:6A:06:77:2A:C3:68:4B:B6:2C:C4:48:69:2E:08:11:86:0E:E2:DC:B4:90:EA:DC:1B:ED"]
+      }
+    }]
