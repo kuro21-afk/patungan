@@ -1434,7 +1434,7 @@
                 if (net < -1) statusStr = `🔴 Kurang ${formatRp(Math.abs(net))}`;
                 else if (net > 1) statusStr = `🟢 Lebih ${formatRp(net)}`;
 
-                lines.push(`• *${p.name}*: ${formatRp(p.totalBill)} (Bayar: ${formatRp(p.paid)}) →\n  ${statusStr}`);
+                lines.push(`• *${p.name}*: ${formatRp(p.totalBill)} (Bayar: ${formatRp(p.paid)})\n  ${statusStr}`);
             });
 
             if (calc.settlements.length > 0) {
