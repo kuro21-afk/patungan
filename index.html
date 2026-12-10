@@ -16,6 +16,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     
+    <!-- LZ-String untuk Kompresi Share URL -->
+    <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+
     <!-- Tailwind CSS -->
     <script src="./tailwind.js"></script>
     <script>
@@ -89,13 +92,29 @@
                     </div>
                 </div>
 
-                <!-- Kanan: Tombol Kelola Data -->
-                <button onclick="openActionMenu()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-white flex items-center gap-1.5 text-xs font-semibold shrink-0" title="Menu Data">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
-                    <span>Data</span>
-                </button>
+                <!-- Kanan: Tombol Undo & Kelola Data -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btnUndo" onclick="undoLastAction()" disabled class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-white disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center" title="Urungkan Perubahan Terakhir (Undo)">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                    </button>
+                    <button onclick="openActionMenu()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-white flex items-center gap-1.5 text-xs font-semibold" title="Menu Data">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+                        <span>Data</span>
+                    </button>
+                </div>
             </div>
         </header>
+
+        <!-- Update Available Banner (Service Worker) -->
+        <div id="updateToast" class="hidden bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs shadow-md z-20">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-brand-400 animate-ping shrink-0"></span>
+                <span class="truncate font-medium">Versi baru aplikasi tersedia!</span>
+            </div>
+            <button id="btnRefreshApp" class="px-3 py-1 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold shrink-0 active:scale-95 transition">
+                Perbarui
+            </button>
+        </div>
 
         <!-- Main Content Views -->
         <main class="flex-1 px-4 pt-3.5 space-y-4">
@@ -326,6 +345,18 @@
                                 </select>
                             </div>
                         </div>
+
+                        <!-- Rounding Toggle (Pembulatan Nominal) -->
+                        <div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-700">Bulatkan Nominal ke Atas</div>
+                                <div class="text-[11px] text-slate-400">Kelipatan Rp 1.000 per orang agar mudah transfer</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" id="roundingToggle" onchange="toggleRounding()" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                            </label>
+                        </div>
                     </div>
 
                     <!-- Mini Subtotal Summary -->
@@ -436,14 +467,18 @@
             <section id="view-ringkasan" class="hidden space-y-4">
 
                 <!-- Share & Export Action Cards -->
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button onclick="copyWhatsAppSummary()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white p-3.5 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1.5 transition">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
-                        <span class="text-xs font-bold">Salin ke WhatsApp</span>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="copyWhatsAppSummary()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white p-3 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1.5 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span class="text-[11px] font-bold text-center leading-tight">Salin Teks WA</span>
                     </button>
-                    <button onclick="exportToCSV()" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white p-3.5 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1.5 transition">
+                    <button onclick="generateShareLink()" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white p-3 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1.5 transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        <span class="text-[11px] font-bold text-center leading-tight">Salin Link</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white p-3 rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1.5 transition">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
-                        <span class="text-xs font-bold">Ekspor CSV / Sheets</span>
+                        <span class="text-[11px] font-bold text-center leading-tight">Ekspor CSV</span>
                     </button>
                 </div>
 
@@ -456,7 +491,7 @@
                             </span>
                             Siapa Bayar ke Siapa
                         </h2>
-                        <span class="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-slate-300">Otomatis</span>
+                        <span id="roundingBadge" class="hidden text-[10px] font-bold bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full">Dibulatkan Rp1.000</span>
                     </div>
 
                     <div id="settlementList" class="space-y-2.5">
@@ -504,9 +539,9 @@
             </button>
         </nav>
 
-        <!-- MODAL: Data Management / Presets -->
+        <!-- MODAL: Data Management / Export / Import / Presets -->
         <div id="actionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
                 <div class="flex items-center justify-between">
                     <h3 class="font-display font-bold text-lg text-slate-800">Kelola Data Tagihan</h3>
                     <button onclick="closeActionMenu()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200" title="Tutup">
@@ -514,9 +549,45 @@
                     </button>
                 </div>
                 <p class="text-xs text-slate-500 leading-relaxed">
-                    Semua perubahan otomatis tersimpan di perangkat Anda. Anda dapat memuat contoh data atau menghapus semua untuk memulai dari awal.
+                    Backup data ke file JSON untuk pindah perangkat, bagikan via link langsung, atau mulai tagihan baru.
                 </p>
                 <div class="space-y-2.5 pt-1">
+                    <!-- Share via URL -->
+                    <button onclick="generateShareLink(); closeActionMenu();" class="w-full p-3.5 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-sm flex items-center gap-3 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        </div>
+                        <div>
+                            <div>Salin Link Tagihan (Share URL)</div>
+                            <div class="text-[11px] font-normal text-blue-600">Buka tagihan ini di HP teman tanpa server</div>
+                        </div>
+                    </button>
+
+                    <!-- Export & Import JSON Grid -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportBackupJSON()" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex flex-col items-start gap-1.5 transition text-left">
+                            <div class="w-8 h-8 rounded-xl bg-slate-800 text-white flex items-center justify-center">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            </div>
+                            <div>
+                                <div class="font-bold">Export Backup</div>
+                                <div class="text-[10px] font-normal text-slate-500">Simpan file .json</div>
+                            </div>
+                        </button>
+
+                        <label class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex flex-col items-start gap-1.5 transition text-left cursor-pointer">
+                            <div class="w-8 h-8 rounded-xl bg-slate-800 text-white flex items-center justify-center">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            </div>
+                            <div>
+                                <div class="font-bold">Import Backup</div>
+                                <div class="text-[10px] font-normal text-slate-500">Muat file .json</div>
+                            </div>
+                            <input type="file" id="importJsonInput" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Load Sample Data -->
                     <button onclick="loadSampleData()" class="w-full p-3.5 rounded-2xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-sm flex items-center gap-3 transition text-left">
                         <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
@@ -527,6 +598,7 @@
                         </div>
                     </button>
 
+                    <!-- Reset All -->
                     <button onclick="resetAllData()" class="w-full p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold text-sm flex items-center gap-3 transition text-left">
                         <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
@@ -587,9 +659,13 @@
         };
 
         // ==========================================
-        // STATE MANAGEMENT & INITIALIZATION
+        // STATE MANAGEMENT & UNDO HISTORY
         // ==========================================
         const STORAGE_KEY = 'patungan_split_bill_v1';
+        const ROUNDING_STEP = 1000;
+        const MAX_UNDO_HISTORY = 10;
+        let undoStack = [];
+        let lastSnapshotTime = 0;
         
         const AVATAR_COLORS = [
             'bg-emerald-100 text-emerald-700 border-emerald-200',
@@ -608,6 +684,7 @@
             participants: [],
             items: [],
             equalSplitAll: false,
+            roundingEnabled: false,
             chargeDistribution: 'proportional',
             charges: {
                 taxValue: 10,
@@ -620,6 +697,41 @@
             }
         };
 
+        function saveSnapshot(debounceMs = 0) {
+            const now = Date.now();
+            if (debounceMs > 0 && (now - lastSnapshotTime) < debounceMs) {
+                return;
+            }
+            lastSnapshotTime = now;
+            const snap = JSON.stringify(state);
+            if (undoStack.length > 0 && undoStack[undoStack.length - 1] === snap) {
+                return;
+            }
+            undoStack.push(snap);
+            if (undoStack.length > MAX_UNDO_HISTORY) {
+                undoStack.shift();
+            }
+            updateUndoButtonUI();
+        }
+
+        function undoLastAction() {
+            if (undoStack.length === 0) return;
+            const previousJson = undoStack.pop();
+            state = JSON.parse(previousJson);
+            saveState();
+            syncInputsFromState();
+            renderAll();
+            updateUndoButtonUI();
+            showToast('Perubahan terakhir dibatalkan (Undo)');
+        }
+
+        function updateUndoButtonUI() {
+            const btn = document.getElementById('btnUndo');
+            if (btn) {
+                btn.disabled = undoStack.length === 0;
+            }
+        }
+
         function uid() {
             return 'id_' + Math.random().toString(36).substr(2, 9);
         }
@@ -628,6 +740,13 @@
             const num = Math.round(amount || 0);
             const prefix = num < 0 ? '-Rp ' : 'Rp ';
             return prefix + Math.abs(num).toLocaleString('id-ID');
+        }
+
+        function applyRounding(amount) {
+            if (!state.roundingEnabled || amount <= 0) {
+                return Math.round(amount);
+            }
+            return Math.ceil(amount / ROUNDING_STEP) * ROUNDING_STEP;
         }
 
         function copyTextToClipboard(text, successMsg) {
@@ -672,6 +791,96 @@
         }
 
         // ==========================================
+        // SHARE URL & EXPORT / IMPORT JSON
+        // ==========================================
+        function generateShareLink() {
+            if (typeof LZString === 'undefined') {
+                showToast('Library kompresi belum termuat (cek koneksi)');
+                return;
+            }
+            try {
+                const jsonString = JSON.stringify(state);
+                const compressed = LZString.compressToEncodedURIComponent(jsonString);
+                const shareUrl = `${window.location.origin}${window.location.pathname}#data=${compressed}`;
+                copyTextToClipboard(shareUrl, 'Link tagihan berhasil disalin! Siap kirim.');
+            } catch (e) {
+                showToast('Gagal membuat link tagihan');
+            }
+        }
+
+        function checkIncomingShareLink() {
+            const hash = window.location.hash;
+            if (!hash || !hash.startsWith('#data=')) return false;
+            if (typeof LZString === 'undefined') return false;
+
+            try {
+                const compressed = hash.replace('#data=', '');
+                const decompressed = LZString.decompressFromEncodedURIComponent(compressed);
+                if (decompressed) {
+                    const importedState = JSON.parse(decompressed);
+                    if (importedState && Array.isArray(importedState.participants) && Array.isArray(importedState.items)) {
+                        const title = importedState.title || 'Patungan Bersama';
+                        if (confirm(`Muat data tagihan "${title}" dari tautan yang dibagikan? (Data saat ini akan diganti)`)) {
+                            saveSnapshot();
+                            state = { ...state, ...importedState };
+                            saveState();
+                            history.replaceState(null, '', window.location.pathname + window.location.search);
+                            showToast(`Tagihan "${title}" berhasil dimuat!`);
+                            return true;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal membaca link tagihan:', e);
+            }
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            return false;
+        }
+
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const safeTitle = (state.title || 'patungan').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            link.href = url;
+            link.download = `backup-${safeTitle}-${state.date || 'data'}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            closeActionMenu();
+            showToast('File backup JSON berhasil diunduh');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || !Array.isArray(imported.participants) || !Array.isArray(imported.items)) {
+                        showToast('Format file backup tidak valid');
+                        return;
+                    }
+                    saveSnapshot();
+                    state = { ...state, ...imported };
+                    saveState();
+                    syncInputsFromState();
+                    renderAll();
+                    closeActionMenu();
+                    showToast('Data backup berhasil dipulihkan!');
+                } catch (err) {
+                    showToast('Gagal membaca file JSON');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
         // SAMPLE DATA & PERSISTENCE
         // ==========================================
         function getDefaultSampleState() {
@@ -693,6 +902,7 @@
                     { id: uid(), name: 'Es Kopi Susu Gula Aren', price: 22000, qty: 3, sharedBy: [p1, p3, p4] }
                 ],
                 equalSplitAll: false,
+                roundingEnabled: false,
                 chargeDistribution: 'proportional',
                 charges: {
                     taxValue: 10,
@@ -729,6 +939,7 @@
         }
 
         function loadSampleData() {
+            saveSnapshot();
             state = getDefaultSampleState();
             saveState();
             syncInputsFromState();
@@ -738,12 +949,14 @@
         }
 
         function resetAllData() {
+            saveSnapshot();
             state = {
                 title: 'Patungan Baru',
                 date: new Date().toISOString().split('T')[0],
                 participants: [],
                 items: [],
                 equalSplitAll: false,
+                roundingEnabled: false,
                 chargeDistribution: 'proportional',
                 charges: {
                     taxValue: 0,
@@ -842,7 +1055,8 @@
                 const myDelivery = deliveryAmount * weight;
                 const myDiscount = discountAmount * weight;
 
-                const myTotalBill = Math.max(0, base + myTax + myService + myDelivery - myDiscount);
+                const rawTotalBill = Math.max(0, base + myTax + myService + myDelivery - myDiscount);
+                const myTotalBill = applyRounding(rawTotalBill);
                 const myPaid = Number(p.paid) || 0;
                 const netBalance = myPaid - myTotalBill;
 
@@ -856,6 +1070,7 @@
                     service: myService,
                     delivery: myDelivery,
                     discount: myDiscount,
+                    rawTotalBill: rawTotalBill,
                     totalBill: myTotalBill,
                     paid: myPaid,
                     netBalance: netBalance
@@ -932,6 +1147,7 @@
         // USER ACTIONS & MUTATIONS
         // ==========================================
         function updateBillMeta() {
+            saveSnapshot(1500);
             state.title = document.getElementById('billTitle').value;
             state.date = document.getElementById('billDate').value;
             saveState();
@@ -943,6 +1159,7 @@
             const name = input.value.trim();
             if (!name) return;
 
+            saveSnapshot();
             const newId = uid();
             const colorIndex = state.participants.length % AVATAR_COLORS.length;
             state.participants.push({
@@ -959,6 +1176,7 @@
         }
 
         function removeParticipant(id) {
+            saveSnapshot();
             state.participants = state.participants.filter(p => p.id !== id);
             state.items.forEach(item => {
                 if (item.sharedBy) {
@@ -972,6 +1190,7 @@
         function updatePaidAmount(id, val) {
             const person = state.participants.find(p => p.id === id);
             if (person) {
+                saveSnapshot(1500);
                 person.paid = Math.max(0, Number(val) || 0);
                 saveState();
                 renderHeaderAndSummaryOnly();
@@ -983,6 +1202,7 @@
                 showToast('Tambahkan peserta terlebih dahulu');
                 return;
             }
+            saveSnapshot();
             const calc = calculateBill();
             const targetTotal = Math.round(calc.grandTotal);
             
@@ -1007,6 +1227,7 @@
 
             if (!name) return;
 
+            saveSnapshot();
             const defaultShared = state.participants.length === 1 ? [state.participants[0].id] : [];
 
             state.items.unshift({
@@ -1028,6 +1249,7 @@
         }
 
         function deleteItem(itemId) {
+            saveSnapshot();
             state.items = state.items.filter(i => i.id !== itemId);
             saveState();
             renderAll();
@@ -1037,6 +1259,7 @@
             const item = state.items.find(i => i.id === itemId);
             if (!item) return;
 
+            saveSnapshot();
             const currentQty = Number(item.qty) || 1;
             const nextQty = Math.max(1, Math.round((currentQty + delta) * 100) / 100);
             item.qty = nextQty;
@@ -1049,6 +1272,7 @@
             const item = state.items.find(i => i.id === itemId);
             if (!item) return;
 
+            saveSnapshot(1500);
             if (field === 'name') {
                 item.name = value;
             } else if (field === 'price') {
@@ -1092,6 +1316,7 @@
         function toggleItemSharer(itemId, personId) {
             const item = state.items.find(i => i.id === itemId);
             if (!item) return;
+            saveSnapshot();
             if (!item.sharedBy) item.sharedBy = [];
 
             const idx = item.sharedBy.indexOf(personId);
@@ -1107,6 +1332,7 @@
         function toggleItemSelectAll(itemId) {
             const item = state.items.find(i => i.id === itemId);
             if (!item) return;
+            saveSnapshot();
             const allIds = state.participants.map(p => p.id);
             const isAllSelected = allIds.length > 0 && allIds.every(id => (item.sharedBy || []).includes(id));
 
@@ -1116,18 +1342,29 @@
         }
 
         function toggleEqualSplitAll() {
+            saveSnapshot();
             state.equalSplitAll = document.getElementById('equalSplitAllToggle').checked;
             saveState();
             renderAll();
         }
 
+        function toggleRounding() {
+            saveSnapshot();
+            state.roundingEnabled = document.getElementById('roundingToggle').checked;
+            saveState();
+            renderAll();
+            showToast(state.roundingEnabled ? 'Pembulatan ke kelipatan Rp 1.000 aktif' : 'Pembulatan dimatikan');
+        }
+
         function setChargeDistribution(method) {
+            saveSnapshot();
             state.chargeDistribution = method;
             saveState();
             renderAll();
         }
 
         function updateCharges() {
+            saveSnapshot(1500);
             state.charges.taxValue = Number(document.getElementById('taxValue').value) || 0;
             state.charges.taxType = document.getElementById('taxType').value;
             state.charges.serviceValue = Number(document.getElementById('serviceValue').value) || 0;
@@ -1153,6 +1390,7 @@
                 closeBulkAddModal();
                 return;
             }
+            saveSnapshot();
             const lines = raw.split('\n');
             let addedCount = 0;
 
@@ -1217,6 +1455,7 @@
             document.getElementById('billTitle').value = state.title || '';
             document.getElementById('billDate').value = state.date || '';
             document.getElementById('equalSplitAllToggle').checked = !!state.equalSplitAll;
+            document.getElementById('roundingToggle').checked = !!state.roundingEnabled;
 
             document.getElementById('taxValue').value = state.charges.taxValue || '';
             document.getElementById('taxType').value = state.charges.taxType || 'percent';
@@ -1540,7 +1779,6 @@
             }).join('');
         }
 
-        // Tombol 1 di Tab 3: Salin hanya daftar menu & qty untuk dikirim ke restoran
         function copyRestaurantOrder() {
             if (state.items.length === 0) {
                 showToast('Belum ada data menu');
@@ -1564,7 +1802,6 @@
             copyTextToClipboard(lines.join('\n'), 'Rekap order menu untuk restoran disalin!');
         }
 
-        // Tombol 2 di Tab 3: Salin menu beserta daftar pemesannya
         function copyMenuRecap() {
             if (state.items.length === 0) {
                 showToast('Belum ada data menu');
@@ -1700,6 +1937,11 @@
         function renderSummaryAndSettlement(calc) {
             const settlementEl = document.getElementById('settlementList');
             const breakdownEl = document.getElementById('individualBreakdownList');
+            const roundingBadge = document.getElementById('roundingBadge');
+
+            if (roundingBadge) {
+                roundingBadge.classList.toggle('hidden', !state.roundingEnabled);
+            }
 
             if (state.participants.length === 0) {
                 settlementEl.innerHTML = `<p class="text-xs text-slate-400">Belum ada peserta untuk dihitung.</p>`;
@@ -1742,6 +1984,7 @@
                 const colorClass = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length];
                 const initial = p.name.charAt(0).toUpperCase();
                 const net = Math.round(p.netBalance);
+                const roundDiff = Math.round(p.totalBill - p.rawTotalBill);
 
                 let statusBadge = '';
                 if (net < -1) {
@@ -1794,6 +2037,11 @@
                                     <span>Potongan Diskon</span>
                                     <span>- ${formatRp(p.discount)}</span>
                                 </div>` : ''}
+                                ${state.roundingEnabled && roundDiff > 0 ? `
+                                <div class="flex justify-between text-amber-600">
+                                    <span>Pembulatan ke Rp 1.000</span>
+                                    <span>+ ${formatRp(roundDiff)}</span>
+                                </div>` : ''}
                                 <div class="flex justify-between font-bold text-slate-800 pt-1">
                                     <span>Total Bagian ${escapeHtml(p.name)}</span>
                                     <span>${formatRp(p.totalBill)}</span>
@@ -1822,6 +2070,7 @@
             lines.push(`🧾 *PATUNGAN: ${state.title.toUpperCase()}*`);
             if (state.date) lines.push(`📅 Tanggal: ${state.date}`);
             lines.push(`💰 *Total Tagihan: ${formatRp(calc.grandTotal)}*`);
+            if (state.roundingEnabled) lines.push(`🔄 _(Dibulatkan ke atas kelipatan Rp 1.000)_`);
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
 
             lines.push(`📋 *RINCIAN PER ORANG:*`);
@@ -1920,13 +2169,41 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+            checkIncomingShareLink();
             syncInputsFromState();
             renderAll();
+            updateUndoButtonUI();
         });
     </script>
     <script>
+      function showUpdateBanner(worker) {
+        const banner = document.getElementById('updateToast');
+        const refreshBtn = document.getElementById('btnRefreshApp');
+        if (banner && refreshBtn) {
+          banner.classList.remove('hidden');
+          refreshBtn.onclick = () => {
+            worker.postMessage({ type: 'SKIP_WAITING' });
+          };
+        }
+      }
+
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          if (reg.waiting) {
+            showUpdateBanner(reg.waiting);
+          }
+
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showUpdateBanner(newWorker);
+                }
+              });
+            }
+          });
+
           reg.update();
         });
 
