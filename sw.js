@@ -1,13 +1,28 @@
-const CACHE_NAME = 'patungan-v2';
-const ASSETS = ['./', './index.html', './tailwind.js', './manifest.json', './icon-512.png'];
+const CACHE_NAME = 'patungan-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './tailwind.js',
+  './manifest.json',
+  './icon-512.png',
+  'https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js'
+];
 
-// 1. Simpan aset awal & langsung aktifkan versi baru tanpa menunggu
+// 1. Simpan aset awal (menunggu konfirmasi user lewat banner update)
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
 });
 
-// 2. Hapus cache versi lama & ambil alih halaman aktif
+// 2. Tangkap perintah dari tombol "Perbarui" di banner
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// 3. Hapus cache versi lama & ambil alih halaman aktif
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
@@ -16,7 +31,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// 3. Network-First dengan validasi status 200 OK
+// 4. Network-First dengan validasi status 200 OK
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
