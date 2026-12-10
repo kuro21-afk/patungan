@@ -791,141 +791,85 @@
         }
 
 	// ==========================================
-	// ULTRA-COMPACT SHARE URL (DELIMITED + BASE36 + BITMASK)
+	// SHARE URL (COMPACT PAYLOAD) & BACKUP JSON
 	// ==========================================
-	function sanitizeToken(str) {
-		// Hapus karakter pemisah internal agar struktur data tidak pernah bergeser
-		return String(str || '').replace(/[~|;,]/g, ' ').trim();
-	}
-
-	function toB36(num) {
-		const n = Number(num) || 0;
-		return Number.isInteger(n) ? n.toString(36) : String(n);
-	}
-
-	function fromB36(str) {
-		if (!str) return 0;
-		return str.includes('.') ? (parseFloat(str) || 0) : (parseInt(str, 36) || 0);
-	}
-
-	function packStateUltraCompact(s) {
+	function packStateForUrl(s) {
+		// 1. Peserta dipadatkan menjadi: [nama, paid, colorIndex]
 		const pIds = s.participants.map(p => p.id);
-		const useBitmask = pIds.length <= 30;
+		const pArr = s.participants.map(p => [
+			p.name,
+			Number(p.paid) || 0,
+			p.colorIndex || 0
+		]);
 
-		// 1. Peserta: nama,paidB36 (colorIndex otomatis dari urutan agar hemat karakter)
-		const pStr = s.participants.map(p => {
-			const name = sanitizeToken(p.name);
-			const paid = Number(p.paid) || 0;
-			return paid > 0 ? `${name},${toB36(paid)}` : name;
-		}).join(';');
-
-		// 2. Item: nama,hargaB36,qtyB36,sharerCode
-		const iStr = s.items.map(item => {
-			const name = sanitizeToken(item.name);
-			const price = toB36(item.price);
-			const qty = Number(item.qty) || 1;
-			const qtyStr = qty === 1 ? '' : toB36(qty);
-
-			const idxs = (item.sharedBy || [])
+		// 2. Item dipadatkan menjadi: [nama, harga, qty, [indexPeserta...]]
+		const iArr = s.items.map(item => {
+			const idxList = (item.sharedBy || [])
 				.map(pid => pIds.indexOf(pid))
-				.filter(i => i !== -1);
+				.filter(idx => idx !== -1);
+			return [item.name, Number(item.price) || 0, Number(item.qty) || 1, idxList];
+		});
 
-			let sharerStr = '';
-			if (idxs.length > 0) {
-				if (useBitmask) {
-					const mask = idxs.reduce((acc, i) => acc | (1 << i), 0);
-					sharerStr = 'm' + mask.toString(36);
-				} else {
-					sharerStr = idxs.map(i => i.toString(36)).join('.');
-				}
-			}
-			return `${name},${price},${qtyStr},${sharerStr}`;
-		}).join(';');
-
-		// 3. Flags & Biaya: gabung bit flags ke 1 angka Base36 + nominal biaya Base36
+		// 3. Biaya & Pengaturan dipadatkan menjadi array singkat
 		const c = s.charges || {};
-		const boolBits =
-			(s.equalSplitAll ? 1 : 0) |
-			(s.roundingEnabled ? 2 : 0) |
-			(s.chargeDistribution === 'equal' ? 4 : 0) |
-			(c.taxType === 'fixed' ? 8 : 0) |
-			(c.serviceType === 'fixed' ? 16 : 0) |
-			(c.discountType === 'percent' ? 32 : 0);
+		const flags = [
+			s.equalSplitAll ? 1 : 0,
+			s.roundingEnabled ? 1 : 0,
+			s.chargeDistribution === 'equal' ? 1 : 0,
+			Number(c.taxValue) || 0,
+			c.taxType === 'fixed' ? 1 : 0,
+			Number(c.serviceValue) || 0,
+			c.serviceType === 'fixed' ? 1 : 0,
+			Number(c.deliveryValue) || 0,
+			Number(c.discountValue) || 0,
+			c.discountType === 'percent' ? 1 : 0
+		];
 
-		const fStr = [
-			boolBits.toString(36),
-			toB36(c.taxValue),
-			toB36(c.serviceValue),
-			toB36(c.deliveryValue),
-			toB36(c.discountValue)
-		].join(',');
-
-		// Format V3: v3~judul~tanggal~peserta~item~flags
-		return `v3~${sanitizeToken(s.title)}~${s.date || ''}~${pStr}~${iStr}~${fStr}`;
+		// Format V2 Array: [versi, judul, tanggal, peserta, item, flags]
+		return [2, s.title || '', s.date || '', pArr, iArr, flags];
 	}
 
-	function unpackStateUltraCompact(rawStr) {
-		// Jika format V3 (string diawali 'v3~')
-		if (typeof rawStr === 'string' && rawStr.startsWith('v3~')) {
-			const [, title, date, pStr, iStr, fStr] = rawStr.split('~');
+	function unpackStateFromUrl(raw) {
+		// Jika format lama (object), kembalikan langsung agar tetap kompatibel
+		if (!Array.isArray(raw)) return raw;
 
-			const participants = pStr ? pStr.split(';').map((seg, idx) => {
-				const [name, paidB36] = seg.split(',');
-				return {
-					id: uid(),
-					name: name || `Peserta ${idx + 1}`,
-					paid: fromB36(paidB36),
-					colorIndex: idx % AVATAR_COLORS.length
-				};
-			}) : [];
+		const [, title, date, pArr, iArr, flags] = raw;
+		const participants = (pArr || []).map((p, idx) => ({
+			id: uid(),
+			name: p[0] || `Peserta ${idx + 1}`,
+			paid: Number(p[1]) || 0,
+			colorIndex: p[2] ?? (idx % AVATAR_COLORS.length)
+		}));
 
-			const items = iStr ? iStr.split(';').map(seg => {
-				const [name, priceB36, qtyB36, sharerStr] = seg.split(',');
-				let idxs = [];
-				if (sharerStr) {
-					if (sharerStr.startsWith('m')) {
-						const mask = parseInt(sharerStr.slice(1), 36) || 0;
-						for (let i = 0; i < participants.length; i++) {
-							if (mask & (1 << i)) idxs.push(i);
-						}
-					} else {
-						idxs = sharerStr.split('.').map(x => parseInt(x, 36)).filter(n => !isNaN(n));
-					}
-				}
-				return {
-					id: uid(),
-					name: name || 'Menu',
-					price: fromB36(priceB36),
-					qty: qtyB36 ? fromB36(qtyB36) : 1,
-					sharedBy: idxs.map(i => participants[i]?.id).filter(Boolean)
-				};
-			}) : [];
+		const items = (iArr || []).map(it => ({
+			id: uid(),
+			name: it[0] || 'Menu',
+			price: Number(it[1]) || 0,
+			qty: Number(it[2]) || 1,
+			sharedBy: (it[3] || [])
+				.map(pIdx => participants[pIdx]?.id)
+				.filter(Boolean)
+		}));
 
-			const [bitsB36, taxB36, srvB36, delB36, discB36] = (fStr || '').split(',');
-			const bits = parseInt(bitsB36 || '0', 36) || 0;
-
-			return {
-				title: title || 'Patungan Bersama',
-				date: date || new Date().toISOString().split('T')[0],
-				participants,
-				items,
-				equalSplitAll: Boolean(bits & 1),
-				roundingEnabled: Boolean(bits & 2),
-				chargeDistribution: (bits & 4) ? 'equal' : 'proportional',
-				charges: {
-					taxValue: fromB36(taxB36),
-					taxType: (bits & 8) ? 'fixed' : 'percent',
-					serviceValue: fromB36(srvB36),
-					serviceType: (bits & 16) ? 'fixed' : 'percent',
-					deliveryValue: fromB36(delB36),
-					discountValue: fromB36(discB36),
-					discountType: (bits & 32) ? 'percent' : 'fixed'
-				}
-			};
-		}
-
-		// Fallback kompatibilitas untuk link JSON V1 lama
-		return typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr;
+		const f = flags || [];
+		return {
+			title: title || 'Patungan Bersama',
+			date: date || new Date().toISOString().split('T')[0],
+			participants,
+			items,
+			equalSplitAll: f[0] === 1,
+			roundingEnabled: f[1] === 1,
+			chargeDistribution: f[2] === 1 ? 'equal' : 'proportional',
+			charges: {
+				taxValue: f[3] || 0,
+				taxType: f[4] === 1 ? 'fixed' : 'percent',
+				serviceValue: f[5] || 0,
+				serviceType: f[6] === 1 ? 'fixed' : 'percent',
+				deliveryValue: f[7] || 0,
+				discountValue: f[8] || 0,
+				discountType: f[9] === 1 ? 'percent' : 'fixed'
+			}
+		};
 	}
 
 	function generateShareLink() {
@@ -934,10 +878,10 @@
 			return;
 		}
 		try {
-			const packedStr = packStateUltraCompact(state);
-			const compressed = LZString.compressToEncodedURIComponent(packedStr);
+			const packed = packStateForUrl(state);
+			const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(packed));
 			const shareUrl = `${window.location.origin}${window.location.pathname}#data=${compressed}`;
-			copyTextToClipboard(shareUrl, 'Link ultra-ringkas berhasil disalin!');
+			copyTextToClipboard(shareUrl, 'Link ringkas berhasil disalin! Siap kirim.');
 		} catch (e) {
 			showToast('Gagal membuat link tagihan');
 		}
@@ -952,7 +896,9 @@
 			const compressed = hash.replace('#data=', '');
 			const decompressed = LZString.decompressFromEncodedURIComponent(compressed);
 			if (decompressed) {
-				const importedState = unpackStateUltraCompact(decompressed);
+				const parsed = JSON.parse(decompressed);
+				const importedState = unpackStateFromUrl(parsed);
+
 				if (importedState && Array.isArray(importedState.participants) && Array.isArray(importedState.items)) {
 					const title = importedState.title || 'Patungan Bersama';
 					if (confirm(`Muat data tagihan "${title}" dari tautan yang dibagikan? (Data saat ini akan diganti)`)) {
