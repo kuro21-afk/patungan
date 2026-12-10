@@ -222,7 +222,7 @@
                             </div>
                             <div class="col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-500 mb-1 text-center">Qty</label>
-                                <input type="number" id="newItemQty" value="1" min="1" step="any" required
+                                <input type="number" id="newItemQty" value="1" min="0.1" step="any" required
                                     class="w-full min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-1.5 py-2 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
                             </div>
                         </div>
@@ -350,13 +350,83 @@
                 </div>
 
                 <!-- View Results CTA -->
-                <button onclick="switchTab('ringkasan')" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold rounded-2xl text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-                    <span>Lihat Hasil & Pembagian Transfer</span>
-                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="switchTab('menu')" class="py-3 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold rounded-2xl text-xs shadow-md flex items-center justify-center gap-1.5 transition">
+                        <span>Rekap Per Menu</span>
+                    </button>
+                    <button onclick="switchTab('ringkasan')" class="py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold rounded-2xl text-xs shadow-lg shadow-brand-600/25 flex items-center justify-center gap-1.5 transition">
+                        <span>Hasil Transfer</span>
+                    </button>
+                </div>
             </section>
 
-            <!-- TAB 3: RINGKASAN & PELUNASAN (SUMMARY & SETTLEMENT) -->
+            <!-- TAB 3: REKAPAN PER MENU (MENU INI DIPESAN SIAPA SAJA) -->
+            <section id="view-menu" class="hidden space-y-4">
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <h2 class="font-display font-bold text-slate-800 text-base flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                                </span>
+                                <span class="truncate">Menu Dipesan Siapa Saja</span>
+                            </h2>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Rekapan setiap menu beserta daftar pemesannya</p>
+                        </div>
+                        <button onclick="copyMenuRecap()" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-xs flex items-center gap-1.5 shrink-0 transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span>Salin</span>
+                        </button>
+                    </div>
+
+                    <!-- Search Filter -->
+                    <div class="relative">
+                        <input type="text" id="menuRecapSearch" oninput="renderAll()" placeholder="Cari nama menu atau pemesan..."
+                            class="w-full bg-slate-100 border border-slate-200 rounded-2xl pl-9 pr-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
+                </div>
+
+                <!-- Menu Recap Cards -->
+                <div id="menuRecapList" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 4: REKAPAN PER ORANG (SIAPA PESAN MENU APA SAJA) -->
+            <section id="view-orang" class="hidden space-y-4">
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <h2 class="font-display font-bold text-slate-800 text-base flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                                </span>
+                                <span class="truncate">Siapa Pesan Menu Apa Saja</span>
+                            </h2>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Rekapan daftar pesanan masing-masing peserta</p>
+                        </div>
+                        <button onclick="copyPersonRecap()" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-xs flex items-center gap-1.5 shrink-0 transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span>Salin</span>
+                        </button>
+                    </div>
+
+                    <!-- Search Filter -->
+                    <div class="relative">
+                        <input type="text" id="personRecapSearch" oninput="renderAll()" placeholder="Cari nama peserta atau menu..."
+                            class="w-full bg-slate-100 border border-slate-200 rounded-2xl pl-9 pr-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
+                </div>
+
+                <!-- Person Recap Cards -->
+                <div id="personRecapList" class="space-y-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 5: RINGKASAN & PELUNASAN (SUMMARY & SETTLEMENT) -->
             <section id="view-ringkasan" class="hidden space-y-4">
 
                 <!-- Share & Export Action Cards -->
@@ -404,19 +474,27 @@
 
         </main>
 
-        <!-- Bottom Android Navigation Bar (Footer) -->
-        <nav class="fixed bottom-0 left-0 right-0 z-30 max-w-lg mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex justify-around items-center shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
-            <button onclick="switchTab('peserta')" id="nav-peserta" class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-2xl transition text-brand-600 bg-brand-50">
-                <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span class="text-[11px] font-bold">1. Peserta</span>
+        <!-- Bottom Android Navigation Bar (5 Tabs) -->
+        <nav class="fixed bottom-0 left-0 right-0 z-30 max-w-lg mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 grid grid-cols-5 gap-1 items-center shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+            <button onclick="switchTab('peserta')" id="nav-peserta" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition text-brand-600 bg-brand-50 min-w-0">
+                <svg class="w-4 h-4 mb-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="text-[10px] font-bold truncate w-full text-center">1. Peserta</span>
             </button>
-            <button onclick="switchTab('item')" id="nav-item" class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
-                <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
-                <span class="text-[11px] font-semibold">2. Pesanan</span>
+            <button onclick="switchTab('item')" id="nav-item" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition text-slate-500 hover:text-slate-800 min-w-0">
+                <svg class="w-4 h-4 mb-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+                <span class="text-[10px] font-semibold truncate w-full text-center">2. Pesanan</span>
             </button>
-            <button onclick="switchTab('ringkasan')" id="nav-ringkasan" class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
-                <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-                <span class="text-[11px] font-semibold">3. Ringkasan</span>
+            <button onclick="switchTab('menu')" id="nav-menu" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition text-slate-500 hover:text-slate-800 min-w-0">
+                <svg class="w-4 h-4 mb-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                <span class="text-[10px] font-semibold truncate w-full text-center">3. Menu</span>
+            </button>
+            <button onclick="switchTab('orang')" id="nav-orang" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition text-slate-500 hover:text-slate-800 min-w-0">
+                <svg class="w-4 h-4 mb-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+                <span class="text-[10px] font-semibold truncate w-full text-center">4. Orang</span>
+            </button>
+            <button onclick="switchTab('ringkasan')" id="nav-ringkasan" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition text-slate-500 hover:text-slate-800 min-w-0">
+                <svg class="w-4 h-4 mb-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                <span class="text-[10px] font-semibold truncate w-full text-center">5. Hasil</span>
             </button>
         </nav>
 
@@ -489,7 +567,7 @@
 
     <script>
         // ==========================================
-        // INLINE SVG ICONS HELPER (100% ANTI-RUSAK)
+        // INLINE SVG ICONS HELPER
         // ==========================================
         const ICONS = {
             x: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
@@ -544,6 +622,34 @@
             const num = Math.round(amount || 0);
             const prefix = num < 0 ? '-Rp ' : 'Rp ';
             return prefix + Math.abs(num).toLocaleString('id-ID');
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg);
+                }).catch(() => {
+                    fallbackCopyText(text, successMsg);
+                });
+            } else {
+                fallbackCopyText(text, successMsg);
+            }
+        }
+
+        function fallbackCopyText(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Gagal menyalin teks');
+            }
+            document.body.removeChild(textarea);
         }
 
         let toastTimeout;
@@ -684,7 +790,8 @@
                         personBase[pid] += sharePerPerson;
                         personItemsDetail[pid].push({
                             name: item.name,
-                            qty: item.qty,
+                            price: Number(item.price) || 0,
+                            qty: Number(item.qty) || 0,
                             rowTotal: rowTotal,
                             sharedCount: activeSharers.length,
                             myShare: sharePerPerson
@@ -920,6 +1027,18 @@
             renderAll();
         }
 
+        function adjustItemQty(itemId, delta) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const currentQty = Number(item.qty) || 1;
+            const nextQty = Math.max(1, Math.round((currentQty + delta) * 100) / 100);
+            item.qty = nextQty;
+
+            saveState();
+            renderAll();
+        }
+
         function updateItemField(itemId, field, value) {
             const item = state.items.find(i => i.id === itemId);
             if (!item) return;
@@ -929,15 +1048,39 @@
             } else if (field === 'price') {
                 item.price = Math.max(0, Number(value) || 0);
             } else if (field === 'qty') {
-                item.qty = Math.max(0.1, Number(value) || 1);
+                if (value === '') return;
+                const parsed = Number(value);
+                if (!isNaN(parsed) && parsed > 0) {
+                    item.qty = parsed;
+                }
             }
             saveState();
             
+            const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
             const subtotalEl = document.getElementById(`item-sub-${itemId}`);
             if (subtotalEl) {
-                subtotalEl.textContent = formatRp(item.price * item.qty);
+                subtotalEl.textContent = formatRp(rowTotal);
             }
+
+            const validSharers = (item.sharedBy || []).filter(id => state.participants.some(p => p.id === id));
+            const perPersonEl = document.getElementById(`item-per-person-${itemId}`);
+            if (perPersonEl && validSharers.length > 0) {
+                perPersonEl.textContent = `Dibagi ${validSharers.length} org (${formatRp(rowTotal / validSharers.length)}/org):`;
+            }
+
             renderHeaderAndSummaryOnly();
+        }
+
+        function normalizeItemQtyOnBlur(itemId, inputEl) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+            const parsed = Number(inputEl.value);
+            if (!parsed || parsed <= 0) {
+                item.qty = 1;
+                inputEl.value = 1;
+                saveState();
+                renderAll();
+            }
         }
 
         function toggleItemSharer(itemId, personId) {
@@ -1044,7 +1187,7 @@
         // NAVIGATION TABS
         // ==========================================
         function switchTab(tabName) {
-            ['peserta', 'item', 'ringkasan'].forEach(t => {
+            ['peserta', 'item', 'menu', 'orang', 'ringkasan'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`nav-${t}`);
                 if (t === tabName) {
@@ -1084,6 +1227,8 @@
             renderParticipants(calc);
             renderItems(calc);
             renderChargesSummary(calc);
+            renderMenuRecap(calc);
+            renderPersonRecap(calc);
             renderSummaryAndSettlement(calc);
         }
 
@@ -1092,6 +1237,8 @@
             renderHeader(calc);
             renderPaymentStatusBanner(calc);
             renderChargesSummary(calc);
+            renderMenuRecap(calc);
+            renderPersonRecap(calc);
             renderSummaryAndSettlement(calc);
         }
 
@@ -1241,7 +1388,7 @@
                     sharersUI = `
                         <div class="pt-2.5 border-t border-slate-100">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-[11px] font-semibold ${isUnassigned ? 'text-rose-600' : 'text-slate-500'}">
+                                <span id="item-per-person-${item.id}" class="text-[11px] font-semibold ${isUnassigned ? 'text-rose-600' : 'text-slate-500'}">
                                     ${isUnassigned ? '⚠️ Pilih pemesan item ini:' : `Dibagi ${validSharers.length} org (${formatRp(rowTotal / validSharers.length)}/org):`}
                                 </span>
                                 <button type="button" onclick="toggleItemSelectAll('${item.id}')" class="text-[11px] font-bold text-brand-600 hover:underline shrink-0">
@@ -1264,19 +1411,25 @@
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-2xl border border-slate-100">
-                            <div class="col-span-5 min-w-0">
+                        <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                            <div class="col-span-4 min-w-0">
                                 <span class="block text-[10px] text-slate-400 font-medium">Harga</span>
-                                <div class="flex items-center gap-1">
-                                    <span class="text-[11px] text-slate-400">Rp</span>
+                                <div class="flex items-center gap-0.5">
+                                    <span class="text-[10px] text-slate-400">Rp</span>
                                     <input type="number" value="${item.price}" oninput="updateItemField('${item.id}', 'price', this.value)" min="0"
                                         class="w-full min-w-0 bg-transparent text-xs font-bold text-slate-700 focus:outline-none">
                                 </div>
                             </div>
-                            <div class="col-span-3 border-x border-slate-200 px-1.5 min-w-0">
-                                <span class="block text-[10px] text-slate-400 font-medium text-center">Qty</span>
-                                <input type="number" value="${item.qty}" oninput="updateItemField('${item.id}', 'qty', this.value)" min="0.1" step="any"
-                                    class="w-full min-w-0 bg-transparent text-xs font-bold text-slate-700 text-center focus:outline-none">
+                            <div class="col-span-4 border-x border-slate-200 px-1 min-w-0">
+                                <span class="block text-[10px] text-slate-400 font-medium text-center mb-0.5">Qty</span>
+                                <div class="flex items-center justify-center gap-1">
+                                    <button type="button" onclick="adjustItemQty('${item.id}', -1)" 
+                                        class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 active:scale-90 font-bold text-xs flex items-center justify-center shrink-0">−</button>
+                                    <input type="number" value="${item.qty}" oninput="updateItemField('${item.id}', 'qty', this.value)" onblur="normalizeItemQtyOnBlur('${item.id}', this)" min="0.1" step="any"
+                                        class="w-9 min-w-0 bg-white border border-slate-200 rounded-lg py-0.5 text-xs font-bold text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-brand-500">
+                                    <button type="button" onclick="adjustItemQty('${item.id}', 1)" 
+                                        class="w-6 h-6 rounded-lg bg-brand-50 border border-brand-200 text-brand-700 hover:bg-brand-100 active:scale-90 font-bold text-xs flex items-center justify-center shrink-0">+</button>
+                                </div>
                             </div>
                             <div class="col-span-4 text-right min-w-0">
                                 <span class="block text-[10px] text-slate-400 font-medium">Subtotal</span>
@@ -1300,6 +1453,219 @@
             document.getElementById('summaryGrandTotal').textContent = formatRp(calc.grandTotal);
         }
 
+        // ==========================================
+        // TAB 3: REKAPAN PER MENU (MENU INI DIPESAN SIAPA SAJA)
+        // ==========================================
+        function renderMenuRecap(calc) {
+            const container = document.getElementById('menuRecapList');
+            if (!container) return;
+
+            const query = (document.getElementById('menuRecapSearch')?.value || '').trim().toLowerCase();
+
+            if (state.items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
+                        <p class="text-xs text-slate-500">Belum ada daftar menu di Tab 2. Pesanan.</p>
+                    </div>`;
+                return;
+            }
+
+            const filteredItems = state.items.filter(item => {
+                if (!query) return true;
+                const activeSharers = state.equalSplitAll
+                    ? state.participants
+                    : state.participants.filter(p => (item.sharedBy || []).includes(p.id));
+                const sharerNames = activeSharers.map(p => p.name.toLowerCase()).join(' ');
+                return item.name.toLowerCase().includes(query) || sharerNames.includes(query);
+            });
+
+            if (filteredItems.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 text-center border border-slate-200/70">
+                        <p class="text-xs text-slate-500">Menu atau pemesan tidak ditemukan.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filteredItems.map(item => {
+                const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                const activeSharers = state.equalSplitAll
+                    ? state.participants
+                    : state.participants.filter(p => (item.sharedBy || []).includes(p.id));
+
+                const perPerson = activeSharers.length > 0 ? rowTotal / activeSharers.length : 0;
+
+                const badgesHtml = activeSharers.length > 0
+                    ? activeSharers.map(p => {
+                        const colorClass = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length];
+                        const initial = p.name.charAt(0).toUpperCase();
+                        return `
+                            <div class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full border ${colorClass} text-xs font-bold">
+                                <span class="w-4 h-4 rounded-full bg-white/80 text-[10px] flex items-center justify-center shrink-0">${initial}</span>
+                                <span class="truncate max-w-[110px]">${escapeHtml(p.name)}</span>
+                            </div>`;
+                    }).join('')
+                    : `<span class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl">Belum ada pemesan</span>`;
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-display font-bold text-sm text-slate-900">${escapeHtml(item.name)}</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">
+                                    ${item.qty}x @ ${formatRp(item.price)}
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-display font-extrabold text-sm text-brand-700">${formatRp(rowTotal)}</div>
+                                ${activeSharers.length > 0 ? `<div class="text-[10px] text-slate-400">${formatRp(perPerson)} / org</div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100">
+                            <div class="text-[11px] font-semibold text-slate-500 mb-1.5">
+                                Dipesan oleh (${activeSharers.length} orang):
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${badgesHtml}
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function copyMenuRecap() {
+            if (state.items.length === 0) {
+                showToast('Belum ada data menu');
+                return;
+            }
+            let lines = [];
+            lines.push(`🍽️ *REKAP PER MENU — ${state.title.toUpperCase()}*`);
+            if (state.date) lines.push(`📅 ${state.date}`);
+            lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+
+            state.items.forEach((item, idx) => {
+                const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                const activeSharers = state.equalSplitAll
+                    ? state.participants
+                    : state.participants.filter(p => (item.sharedBy || []).includes(p.id));
+                const names = activeSharers.length > 0 ? activeSharers.map(p => p.name).join(', ') : 'Belum dipilih';
+
+                lines.push(`${idx + 1}. *${item.name}* (${item.qty}x) = ${formatRp(rowTotal)}`);
+                lines.push(`   👤 Dipesan: ${names}`);
+            });
+
+            copyTextToClipboard(lines.join('\n'), 'Rekapan per menu disalin!');
+        }
+
+        // ==========================================
+        // TAB 4: REKAPAN PER ORANG (SIAPA PESAN MENU APA SAJA)
+        // ==========================================
+        function renderPersonRecap(calc) {
+            const container = document.getElementById('personRecapList');
+            if (!container) return;
+
+            const query = (document.getElementById('personRecapSearch')?.value || '').trim().toLowerCase();
+
+            if (state.participants.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
+                        <p class="text-xs text-slate-500">Belum ada peserta di Tab 1. Peserta.</p>
+                    </div>`;
+                return;
+            }
+
+            const filteredPeople = calc.breakdown.filter(p => {
+                if (!query) return true;
+                const menuNames = p.itemsDetail.map(d => d.name.toLowerCase()).join(' ');
+                return p.name.toLowerCase().includes(query) || menuNames.includes(query);
+            });
+
+            if (filteredPeople.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 text-center border border-slate-200/70">
+                        <p class="text-xs text-slate-500">Peserta atau menu tidak ditemukan.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filteredPeople.map(p => {
+                const colorClass = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length];
+                const initial = p.name.charAt(0).toUpperCase();
+                const extraFees = p.tax + p.service + p.delivery;
+
+                const menuListHtml = p.itemsDetail.length > 0
+                    ? p.itemsDetail.map(d => `
+                        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-b-0 text-xs">
+                            <div class="min-w-0">
+                                <span class="font-semibold text-slate-800">${escapeHtml(d.name)}</span>
+                                <span class="text-[11px] text-slate-400 ml-1">
+                                    (${d.qty}x${d.sharedCount > 1 ? ` • patungan ÷${d.sharedCount}` : ''})
+                                </span>
+                            </div>
+                            <span class="font-bold text-slate-700 shrink-0">${formatRp(d.myShare)}</span>
+                        </div>`).join('')
+                    : `<div class="text-xs text-slate-400 italic py-2">Belum memesan menu apa pun</div>`;
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-9 h-9 rounded-2xl border ${colorClass} font-display font-extrabold text-sm flex items-center justify-center shrink-0">${initial}</span>
+                                <div class="min-w-0">
+                                    <div class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</div>
+                                    <div class="text-[11px] text-slate-500">${p.itemsDetail.length} menu dipesan</div>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-[10px] text-slate-400 font-medium">Total Bagian</div>
+                                <div class="font-display font-extrabold text-sm text-brand-700">${formatRp(p.totalBill)}</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl px-3 py-1.5 border border-slate-100">
+                            ${menuListHtml}
+                        </div>
+
+                        ${(extraFees > 0 || p.discount > 0) ? `
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 px-1">
+                            <span>Menu: <b>${formatRp(p.baseSubtotal)}</b></span>
+                            ${extraFees > 0 ? `<span>Pajak/Biaya: <b>+${formatRp(extraFees)}</b></span>` : ''}
+                            ${p.discount > 0 ? `<span class="text-emerald-600">Diskon: <b>-${formatRp(p.discount)}</b></span>` : ''}
+                        </div>` : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        function copyPersonRecap() {
+            const calc = calculateBill();
+            if (state.participants.length === 0) {
+                showToast('Belum ada data peserta');
+                return;
+            }
+            let lines = [];
+            lines.push(`🧾 *REKAP PESANAN PER ORANG — ${state.title.toUpperCase()}*`);
+            if (state.date) lines.push(`📅 ${state.date}`);
+            lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+
+            calc.breakdown.forEach(p => {
+                lines.push(`👤 *${p.name}* (Total: ${formatRp(p.totalBill)})`);
+                if (p.itemsDetail.length === 0) {
+                    lines.push(`   • Tidak ada pesanan`);
+                } else {
+                    p.itemsDetail.forEach(d => {
+                        const shareInfo = d.sharedCount > 1 ? ` [÷${d.sharedCount}]` : '';
+                        lines.push(`   • ${d.name}${shareInfo}: ${formatRp(d.myShare)}`);
+                    });
+                }
+            });
+
+            copyTextToClipboard(lines.join('\n'), 'Rekapan per orang disalin!');
+        }
+
+        // ==========================================
+        // TAB 5: SUMMARY & SETTLEMENT
+        // ==========================================
         function renderSummaryAndSettlement(calc) {
             const settlementEl = document.getElementById('settlementList');
             const breakdownEl = document.getElementById('individualBreakdownList');
@@ -1448,21 +1814,7 @@
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
             lines.push(`_Dihitung dengan Aplikasi Patungan_`);
 
-            const text = lines.join('\n');
-
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Ringkasan WhatsApp disalin!');
-            } catch (err) {
-                showToast('Gagal menyalin teks');
-            }
-            document.body.removeChild(textarea);
+            copyTextToClipboard(lines.join('\n'), 'Ringkasan WhatsApp disalin!');
         }
 
         function exportToCSV() {
@@ -1547,7 +1899,6 @@
           reg.update();
         });
 
-        // Otomatis refresh halaman begitu sw.js baru aktif
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (!refreshing) {
