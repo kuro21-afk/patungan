@@ -1878,7 +1878,7 @@
             });
 
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
-            lines.push(`Total: ${state.items.length} menu (${totalPorsi} porsi/item)`);
+            lines.push(`Total: ${state.items.length} menu (${totalPorsi} item)`);
 
             copyTextToClipboard(lines.join('\n'), 'Rekap order menu untuk restoran disalin!');
         }
@@ -2158,8 +2158,8 @@
             calc.breakdown.forEach(p => {
                 const net = Math.round(p.netBalance);
                 let statusStr = '✅ Pas';
-                if (net < -1) statusStr = `🔴 Kurang ${formatRp(Math.abs(net))}`;
-                else if (net > 1) statusStr = `🟢 Lebih ${formatRp(net)}`;
+                if (net < -1) statusStr = `🔴 ${p.name} kurang bayar ${formatRp(Math.abs(net))}`;
+                else if (net > 1) statusStr = `🟢 ${p.name} lebih bayar ${formatRp(net)}`;
 
                 lines.push(`• *${p.name}*: ${formatRp(p.totalBill)} (Bayar: ${formatRp(p.paid)})\n  ${statusStr}`);
             });
