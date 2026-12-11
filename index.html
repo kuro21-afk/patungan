@@ -338,18 +338,32 @@
                         </div>
 
                         <!-- Discount / Voucher -->
-                        <div class="flex items-center justify-between gap-2 bg-emerald-50/70 p-2.5 rounded-2xl border border-emerald-200/80">
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold text-emerald-800">Diskon / Voucher</div>
-                                <div class="text-[11px] text-emerald-600" id="discountCalculatedLabel">- Rp 0</div>
+                        <div class="bg-emerald-50/70 p-2.5 rounded-2xl border border-emerald-200/80 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-emerald-800">Diskon / Voucher</div>
+                                    <div class="text-[11px] text-emerald-600" id="discountCalculatedLabel">- Rp 0</div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <input type="number" id="discountValue" oninput="updateCharges()" min="0" step="any" placeholder="0"
+                                        class="w-16 bg-white border border-emerald-200 rounded-xl px-2 py-1.5 text-sm font-bold text-right text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <select id="discountType" onchange="updateCharges()" class="bg-emerald-200/70 text-emerald-800 font-bold text-xs rounded-xl px-2 py-2 focus:outline-none">
+                                        <option value="fixed">Rp</option>
+                                        <option value="percent">%</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <input type="number" id="discountValue" oninput="updateCharges()" min="0" step="any" placeholder="0"
-                                    class="w-16 bg-white border border-emerald-200 rounded-xl px-2 py-1.5 text-sm font-bold text-right text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                <select id="discountType" onchange="updateCharges()" class="bg-emerald-200/70 text-emerald-800 font-bold text-xs rounded-xl px-2 py-2 focus:outline-none">
-                                    <option value="fixed">Rp</option>
-                                    <option value="percent">%</option>
-                                </select>
+
+                            <!-- Opsi Urutan Diskon vs Pajak -->
+                            <div class="bg-emerald-100/80 p-1 rounded-xl grid grid-cols-2 gap-1 text-[11px] font-semibold">
+                                <button type="button" id="discBeforeTaxBtn" onclick="setDiscountTiming('before_tax')"
+                                    class="py-1.5 px-2 rounded-lg transition text-center">
+                                    Sebelum Pajak
+                                </button>
+                                <button type="button" id="discAfterTaxBtn" onclick="setDiscountTiming('after_tax')"
+                                    class="py-1.5 px-2 rounded-lg transition text-center">
+                                    Sesudah Pajak
+                                </button>
                             </div>
                         </div>
 
@@ -700,7 +714,8 @@
                 serviceType: 'percent',
                 deliveryValue: 0,
                 discountValue: 0,
-                discountType: 'fixed'
+                discountType: 'fixed',
+				discountTiming: 'before_tax' // 'before_tax' atau 'after_tax'
             }
         };
 
@@ -829,7 +844,8 @@
 			c.serviceType === 'fixed' ? 1 : 0,
 			Number(c.deliveryValue) || 0,
 			Number(c.discountValue) || 0,
-			c.discountType === 'percent' ? 1 : 0
+			c.discountType === 'percent' ? 1 : 0,
+			c.discountTiming === 'after_tax' ? 1 : 0
 		];
 
 		// Format V2 Array: [versi, judul, tanggal, peserta, item, flags]
@@ -874,7 +890,8 @@
 				serviceType: f[6] === 1 ? 'fixed' : 'percent',
 				deliveryValue: f[7] || 0,
 				discountValue: f[8] || 0,
-				discountType: f[9] === 1 ? 'percent' : 'fixed'
+				discountType: f[9] === 1 ? 'percent' : 'fixed',
+				discountTiming: f[10] === 1 ? 'after_tax' : 'before_tax'
 			}
 		};
 	}
@@ -999,7 +1016,8 @@
                     serviceType: 'percent',
                     deliveryValue: 0,
                     discountValue: 25000,
-                    discountType: 'fixed'
+                    discountType: 'fixed',
+					discountTiming: 'before_tax' // 'before_tax' atau 'after_tax'
                 }
             };
         }
@@ -1053,7 +1071,8 @@
                     serviceType: 'percent',
                     deliveryValue: 0,
                     discountValue: 0,
-                    discountType: 'fixed'
+                    discountType: 'fixed',
+					discountTiming: 'before_tax' // 'before_tax' atau 'after_tax'
                 }
             };
             saveState();
@@ -1108,20 +1127,44 @@
             });
 
             const c = state.charges;
-            const serviceAmount = c.serviceType === 'percent' 
-                ? itemsSubtotal * ((Number(c.serviceValue) || 0) / 100) 
-                : (Number(c.serviceValue) || 0);
-
-            const taxableBase = itemsSubtotal + serviceAmount;
-            const taxAmount = c.taxType === 'percent' 
-                ? taxableBase * ((Number(c.taxValue) || 0) / 100) 
-                : (Number(c.taxValue) || 0);
-
+            const timing = c.discountTiming || 'before_tax';
+            let serviceAmount = 0;
+            let taxAmount = 0;
+            let discountAmount = 0;
             const deliveryAmount = Number(c.deliveryValue) || 0;
 
-            const discountAmount = c.discountType === 'percent' 
-                ? itemsSubtotal * ((Number(c.discountValue) || 0) / 100) 
-                : (Number(c.discountValue) || 0);
+            if (timing === 'before_tax') {
+                // Diskon memotong subtotal menu lebih dulu, lalu Service & Pajak dihitung dari sisa belanja
+                discountAmount = c.discountType === 'percent'
+                    ? itemsSubtotal * ((Number(c.discountValue) || 0) / 100)
+                    : (Number(c.discountValue) || 0);
+
+                const discountedBase = Math.max(0, itemsSubtotal - discountAmount);
+
+                serviceAmount = c.serviceType === 'percent'
+                    ? discountedBase * ((Number(c.serviceValue) || 0) / 100)
+                    : (Number(c.serviceValue) || 0);
+
+                const taxableBase = discountedBase + serviceAmount;
+                taxAmount = c.taxType === 'percent'
+                    ? taxableBase * ((Number(c.taxValue) || 0) / 100)
+                    : (Number(c.taxValue) || 0);
+            } else {
+                // Service & Pajak dihitung dari subtotal penuh, lalu diskon memotong total akhir (voucher/cashback)
+                serviceAmount = c.serviceType === 'percent'
+                    ? itemsSubtotal * ((Number(c.serviceValue) || 0) / 100)
+                    : (Number(c.serviceValue) || 0);
+
+                const taxableBase = itemsSubtotal + serviceAmount;
+                taxAmount = c.taxType === 'percent'
+                    ? taxableBase * ((Number(c.taxValue) || 0) / 100)
+                    : (Number(c.taxValue) || 0);
+
+                const grossBeforeDiscount = itemsSubtotal + serviceAmount + taxAmount + deliveryAmount;
+                discountAmount = c.discountType === 'percent'
+                    ? grossBeforeDiscount * ((Number(c.discountValue) || 0) / 100)
+                    : (Number(c.discountValue) || 0);
+            }
 
             const totalFees = taxAmount + serviceAmount + deliveryAmount;
             const grandTotal = Math.max(0, itemsSubtotal + totalFees - discountAmount);
@@ -1468,6 +1511,28 @@
             saveState();
             renderAll();
         }
+
+		function setDiscountTiming(timing) {
+    saveSnapshot();
+    state.charges.discountTiming = timing;
+    saveState();
+    renderAll();
+}
+
+function syncDiscountTimingUI() {
+    const beforeBtn = document.getElementById('discBeforeTaxBtn');
+    const afterBtn = document.getElementById('discAfterTaxBtn');
+    if (!beforeBtn || !afterBtn) return;
+
+    const isAfter = (state.charges?.discountTiming || 'before_tax') === 'after_tax';
+    if (!isAfter) {
+        beforeBtn.className = 'py-1.5 px-2 rounded-lg transition text-center bg-white text-emerald-900 shadow-2xs';
+        afterBtn.className = 'py-1.5 px-2 rounded-lg transition text-center text-emerald-700 hover:text-emerald-900';
+    } else {
+        afterBtn.className = 'py-1.5 px-2 rounded-lg transition text-center bg-white text-emerald-900 shadow-2xs';
+        beforeBtn.className = 'py-1.5 px-2 rounded-lg transition text-center text-emerald-700 hover:text-emerald-900';
+    }
+}
 
         function updateCharges() {
             saveSnapshot(1500);
@@ -2045,7 +2110,10 @@
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
 
             calc.breakdown.forEach(p => {
-                lines.push(`👤 *${p.name}* (Total: ${formatRp(p.totalBill)})`);
+                const extraFees = p.tax + p.service + p.delivery;
+                const roundDiff = Math.round(p.totalBill - p.rawTotalBill);
+
+                lines.push(`👤 *${p.name}* (Total: *${formatRp(p.totalBill)}*)`);
                 if (p.itemsDetail.length === 0) {
                     lines.push(`   • Tidak ada pesanan`);
                 } else {
@@ -2054,9 +2122,20 @@
                         lines.push(`   • ${d.name}${shareInfo}: ${formatRp(d.myShare)}`);
                     });
                 }
+
+                // Rincian subtotal, pajak/biaya, diskon, & pembulatan per orang
+                if (extraFees > 0 || p.discount > 0 || (state.roundingEnabled && roundDiff > 0)) {
+                    lines.push(`   ▫️ Subtotal Menu: ${formatRp(p.baseSubtotal)}`);
+                    if (p.tax > 0) lines.push(`   ▫️ Pajak: +${formatRp(p.tax)}`);
+                    if (p.service > 0) lines.push(`   ▫️ Service: +${formatRp(p.service)}`);
+                    if (p.delivery > 0) lines.push(`   ▫️ Ongkir/Lainnya: +${formatRp(p.delivery)}`);
+                    if (p.discount > 0) lines.push(`   ▫️ Diskon: -${formatRp(p.discount)}`);
+                    if (state.roundingEnabled && roundDiff > 0) lines.push(`   ▫️ Pembulatan: +${formatRp(roundDiff)}`);
+                }
+                lines.push(``);
             });
 
-            copyTextToClipboard(lines.join('\n'), 'Rekapan per orang disalin!');
+            copyTextToClipboard(lines.join('\n').trim(), 'Rekapan lengkap per orang disalin!');
         }
 
         // ==========================================
@@ -2197,6 +2276,15 @@
             let lines = [];
             lines.push(`🧾 *PATUNGAN: ${state.title.toUpperCase()}*`);
             if (state.date) lines.push(`📅 Tanggal: ${state.date}`);
+            lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+            lines.push(`• Subtotal Menu: ${formatRp(calc.itemsSubtotal)}`);
+            if (calc.taxAmount > 0) lines.push(`• Pajak: +${formatRp(calc.taxAmount)}`);
+            if (calc.serviceAmount > 0) lines.push(`• Service Charge: +${formatRp(calc.serviceAmount)}`);
+            if (calc.deliveryAmount > 0) lines.push(`• Ongkir / Biaya Lain: +${formatRp(calc.deliveryAmount)}`);
+            if (calc.discountAmount > 0) {
+                const timingLabel = (state.charges.discountTiming === 'after_tax') ? 'sesudah pajak' : 'sebelum pajak';
+                lines.push(`• Diskon (${timingLabel}): -${formatRp(calc.discountAmount)}`);
+            }
             lines.push(`💰 *Total Tagihan: ${formatRp(calc.grandTotal)}*`);
             if (state.roundingEnabled) lines.push(`🔄 _(Dibulatkan ke atas kelipatan Rp 1.000)_`);
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
@@ -2204,11 +2292,21 @@
             lines.push(`📋 *RINCIAN PER ORANG:*`);
             calc.breakdown.forEach(p => {
                 const net = Math.round(p.netBalance);
-                let statusStr = '✅ Pas';
-                if (net < -1) statusStr = `🔴 ${p.name} kurang bayar ${formatRp(Math.abs(net))}`;
-                else if (net > 1) statusStr = `🟢 ${p.name} lebih bayar ${formatRp(net)}`;
+                const extraFees = p.tax + p.service + p.delivery;
+                const roundDiff = Math.round(p.totalBill - p.rawTotalBill);
 
-                lines.push(`• *${p.name}*: ${formatRp(p.totalBill)} (Bayar: ${formatRp(p.paid)})\n  ${statusStr}`);
+                let statusStr = '✅ Pas';
+                if (net < -1) statusStr = `🔴 Kurang bayar ${formatRp(Math.abs(net))}`;
+                else if (net > 1) statusStr = `🟢 Lebih bayar ${formatRp(net)}`;
+
+                let detailParts = [`Menu ${formatRp(p.baseSubtotal)}`];
+                if (extraFees > 0) detailParts.push(`Pajak/Biaya +${formatRp(extraFees)}`);
+                if (p.discount > 0) detailParts.push(`Diskon -${formatRp(p.discount)}`);
+                if (state.roundingEnabled && roundDiff > 0) detailParts.push(`Bulat +${formatRp(roundDiff)}`);
+
+                lines.push(`• *${p.name}*: *${formatRp(p.totalBill)}* (Talangan: ${formatRp(p.paid)})`);
+                lines.push(`  _${detailParts.join(' | ')}_`);
+                lines.push(`  ${statusStr}`);
             });
 
             if (calc.settlements.length > 0) {
@@ -2222,10 +2320,10 @@
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
             lines.push(`_Dihitung dengan Aplikasi Patungan_`);
 
-            copyTextToClipboard(lines.join('\n'), 'Ringkasan WhatsApp disalin!');
+            copyTextToClipboard(lines.join('\n'), 'Ringkasan WhatsApp lengkap disalin!');
         }
 
-        function exportToCSV() {
+		function exportToCSV() {
             const calc = calculateBill();
             if (state.participants.length === 0) {
                 showToast('Tidak ada data untuk diekspor');
