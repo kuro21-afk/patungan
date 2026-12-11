@@ -252,6 +252,13 @@
                     </form>
                 </div>
 
+				<!-- Search Filter Item -->
+                <div class="relative">
+                    <input type="text" id="itemSearch" oninput="renderItems(calculateBill())" placeholder="Cari nama menu atau pemesan..."
+                        class="w-full bg-white border border-slate-200 rounded-2xl pl-9 pr-3.5 py-2.5 text-xs font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+				
                 <!-- Items Spreadsheet Cards List -->
                 <div id="itemsContainer" class="space-y-3">
                     <!-- Rendered dynamically -->
@@ -1674,7 +1681,24 @@
         }
 
         function renderItems(calc) {
-            const container = document.getElementById('itemsContainer');
+            const query = (document.getElementById('itemSearch')?.value || '').trim().toLowerCase();
+            const filteredItems = state.items.filter(item => {
+                if (!query) return true;
+                const activeSharers = state.equalSplitAll
+                    ? state.participants
+                    : state.participants.filter(p => (item.sharedBy || []).includes(p.id));
+                const sharerNames = activeSharers.map(p => p.name.toLowerCase()).join(' ');
+                return item.name.toLowerCase().includes(query) || sharerNames.includes(query);
+            });
+
+            if (filteredItems.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 text-center border border-slate-200/70">
+                        <p class="text-xs text-slate-500">Menu atau pemesan "${escapeHtml(query)}" tidak ditemukan.</p>
+                    </div>`;
+                return;
+            }
+			const container = document.getElementById('itemsContainer');
 
             const propBtn = document.getElementById('distProportionalBtn');
             const eqBtn = document.getElementById('distEqualBtn');
@@ -1702,7 +1726,7 @@
                 return;
             }
 
-            container.innerHTML = state.items.map(item => {
+            container.innerHTML = filteredItems.map(item => {
                 const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
                 const validSharers = (item.sharedBy || []).filter(id => state.participants.some(p => p.id === id));
                 const isUnassigned = !state.equalSplitAll && validSharers.length === 0;
