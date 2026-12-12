@@ -368,17 +368,31 @@
                         </div>
 
                         <!-- Rounding Toggle (Pembulatan Nominal) -->
-                        <div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold text-slate-700">Bulatkan Nominal ke Atas</div>
-                                <div class="text-[11px] text-slate-400">Kelipatan Rp 1.000 per orang agar mudah transfer</div>
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70 space-y-2.5">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-700">Bulatkan Nominal ke Atas</div>
+                                    <div class="text-[11px] text-slate-400" id="roundingSubLabel">Kelipatan Rp 1.000 per orang agar mudah transfer</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                    <input type="checkbox" id="roundingToggle" onchange="toggleRounding()" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                                </label>
                             </div>
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                <input type="checkbox" id="roundingToggle" onchange="toggleRounding()" class="sr-only peer">
-                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
-                            </label>
+
+                            <!-- Pilihan Kelipatan Pembulatan -->
+                            <div id="roundingStepWrapper" class="hidden pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-slate-600">Kelipatan pembulatan:</span>
+                                <select id="roundingStepSelect" onchange="updateRoundingStep()" class="bg-white border border-slate-200 text-slate-800 font-bold text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="100">Rp 100</option>
+                                    <option value="500">Rp 500</option>
+                                    <option value="1000" selected>Rp 1.000</option>
+                                    <option value="2000">Rp 2.000</option>
+                                    <option value="5000">Rp 5.000</option>
+                                    <option value="10000">Rp 10.000</option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
 
                     <!-- Mini Subtotal Summary -->
                     <div class="pt-3 border-t border-slate-200 space-y-1.5 text-xs">
@@ -706,6 +720,7 @@
             items: [],
             equalSplitAll: false,
             roundingEnabled: false,
+			roundingStep: 1000,
             chargeDistribution: 'proportional',
             charges: {
                 taxValue: 10,
@@ -764,11 +779,16 @@
             return prefix + Math.abs(num).toLocaleString('id-ID');
         }
 
+        function getRoundingStep() {
+            return Number(state.roundingStep) || 1000;
+        }
+
         function applyRounding(amount) {
             if (!state.roundingEnabled || amount <= 0) {
                 return Math.round(amount);
             }
-            return Math.ceil(amount / ROUNDING_STEP) * ROUNDING_STEP;
+            const step = getRoundingStep();
+            return Math.ceil(amount / step) * step;
         }
 
         function copyTextToClipboard(text, successMsg) {
@@ -1008,6 +1028,7 @@
                 ],
                 equalSplitAll: false,
                 roundingEnabled: false,
+				roundingStep: 1000,
                 chargeDistribution: 'proportional',
                 charges: {
                     taxValue: 10,
@@ -1063,6 +1084,7 @@
                 items: [],
                 equalSplitAll: false,
                 roundingEnabled: false,
+				roundingStep: 1000,
                 chargeDistribution: 'proportional',
                 charges: {
                     taxValue: 0,
@@ -1501,8 +1523,33 @@
             saveSnapshot();
             state.roundingEnabled = document.getElementById('roundingToggle').checked;
             saveState();
+            syncRoundingUI();
             renderAll();
-            showToast(state.roundingEnabled ? 'Pembulatan ke kelipatan Rp 1.000 aktif' : 'Pembulatan dimatikan');
+            const stepText = formatRp(getRoundingStep());
+            showToast(state.roundingEnabled ? `Pembulatan ke kelipatan ${stepText} aktif` : 'Pembulatan dimatikan');
+        }
+
+        function updateRoundingStep() {
+            saveSnapshot();
+            state.roundingStep = Number(document.getElementById('roundingStepSelect').value) || 1000;
+            saveState();
+            syncRoundingUI();
+            renderAll();
+            showToast(`Kelipatan diubah ke ${formatRp(getRoundingStep())}`);
+        }
+
+        function syncRoundingUI() {
+            const step = getRoundingStep();
+            const stepText = formatRp(step);
+            const wrapper = document.getElementById('roundingStepWrapper');
+            const selectEl = document.getElementById('roundingStepSelect');
+            const subLabel = document.getElementById('roundingSubLabel');
+            const badge = document.getElementById('roundingBadge');
+
+            if (wrapper) wrapper.classList.toggle('hidden', !state.roundingEnabled);
+            if (selectEl) selectEl.value = String(step);
+            if (subLabel) subLabel.textContent = `Kelipatan ${stepText} per orang agar mudah transfer`;
+            if (badge) badge.textContent = `Dibulatkan ${stepText}`;
         }
 
         function setChargeDistribution(method) {
@@ -2107,6 +2154,7 @@ function syncDiscountTimingUI() {
             let lines = [];
             lines.push(`🧾 *REKAP PESANAN PER ORANG — ${state.title.toUpperCase()}*`);
             if (state.date) lines.push(`📅 ${state.date}`);
+            if (state.roundingEnabled) lines.push(`🔄 _(Dibulatkan ke atas kelipatan ${formatRp(getRoundingStep())})_`);
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
 
             calc.breakdown.forEach(p => {
@@ -2130,7 +2178,9 @@ function syncDiscountTimingUI() {
                     if (p.service > 0) lines.push(`   ▫️ Service: +${formatRp(p.service)}`);
                     if (p.delivery > 0) lines.push(`   ▫️ Ongkir/Lainnya: +${formatRp(p.delivery)}`);
                     if (p.discount > 0) lines.push(`   ▫️ Diskon: -${formatRp(p.discount)}`);
-                    if (state.roundingEnabled && roundDiff > 0) lines.push(`   ▫️ Pembulatan: +${formatRp(roundDiff)}`);
+                    if (state.roundingEnabled && roundDiff > 0) {
+                        lines.push(`   ▫️ Pembulatan (${formatRp(getRoundingStep())}): +${formatRp(roundDiff)}`);
+                    }
                 }
                 lines.push(``);
             });
@@ -2246,7 +2296,7 @@ function syncDiscountTimingUI() {
                                 </div>` : ''}
                                 ${state.roundingEnabled && roundDiff > 0 ? `
                                 <div class="flex justify-between text-amber-600">
-                                    <span>Pembulatan ke Rp 1.000</span>
+                                    <span>Pembulatan ke ${formatRp(getRoundingStep())}</span>
                                     <span>+ ${formatRp(roundDiff)}</span>
                                 </div>` : ''}
                                 <div class="flex justify-between font-bold text-slate-800 pt-1">
@@ -2286,7 +2336,9 @@ function syncDiscountTimingUI() {
                 lines.push(`• Diskon (${timingLabel}): -${formatRp(calc.discountAmount)}`);
             }
             lines.push(`💰 *Total Tagihan: ${formatRp(calc.grandTotal)}*`);
-            if (state.roundingEnabled) lines.push(`🔄 _(Dibulatkan ke atas kelipatan Rp 1.000)_`);
+            if (state.roundingEnabled) {
+                lines.push(`🔄 _(Dibulatkan ke atas kelipatan ${formatRp(getRoundingStep())})_`);
+            }
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
 
             lines.push(`📋 *RINCIAN PER ORANG:*`);
