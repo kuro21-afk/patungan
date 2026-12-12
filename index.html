@@ -1962,12 +1962,21 @@
             }
         }
 
+        function getAdjustmentLabel(calc) {
+            const parts = [];
+            if (calc.taxAmount > 0) parts.push('pajak');
+            if ((calc.serviceAmount + calc.deliveryAmount) > 0) parts.push('biaya');
+            if (calc.discountAmount > 0) parts.push('diskon');
+            return parts.length > 0 ? `incl. ${parts.join('+')}` : '';
+        }
+
         function renderMenuRecap(calc) {
             const container = document.getElementById('menuRecapList');
             if (!container) return;
 
             const query = (document.getElementById('menuRecapSearch')?.value || '').trim().toLowerCase();
             const hasTaxOrAdjustment = Math.abs(calc.grandTotal - calc.itemsSubtotal) >= 1 && calc.itemsSubtotal > 0;
+            const adjustmentLabel = getAdjustmentLabel(calc);
 
             if (state.items.length === 0) {
                 container.innerHTML = `
@@ -2025,7 +2034,7 @@
                                 <div class="font-display font-bold text-sm text-slate-900">${escapeHtml(item.name)}</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">
                                     ${qty}x @ ${formatRp(hasTaxOrAdjustment ? finalUnitPrice : item.price)}
-                                    ${hasTaxOrAdjustment ? `<span class="text-[10px] text-emerald-700 font-semibold">(incl. pajak)</span>` : ''}
+                                    ${hasTaxOrAdjustment && adjustmentLabel ? `<span class="text-[10px] text-emerald-700 font-semibold">(${adjustmentLabel})</span>` : ''}
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
@@ -2077,11 +2086,14 @@
                 return;
             }
             const hasTaxOrAdjustment = Math.abs(calc.grandTotal - calc.itemsSubtotal) >= 1 && calc.itemsSubtotal > 0;
+            const adjustmentLabel = getAdjustmentLabel(calc);
 
             let lines = [];
             lines.push(`🍽️ *REKAP PER MENU — ${state.title.toUpperCase()}*`);
             if (state.date) lines.push(`📅 ${state.date}`);
-            if (hasTaxOrAdjustment) lines.push(`ℹ️ _(Harga sudah termasuk pajak/biaya/diskon)_`);
+            if (hasTaxOrAdjustment && adjustmentLabel) {
+                lines.push(`ℹ️ _(Harga sudah ${adjustmentLabel})_`);
+            }
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
 
             state.items.forEach((item, idx) => {
