@@ -1560,26 +1560,26 @@
         }
 
 		function setDiscountTiming(timing) {
-    saveSnapshot();
-    state.charges.discountTiming = timing;
-    saveState();
-    renderAll();
-}
+		    saveSnapshot();
+		    state.charges.discountTiming = timing;
+		    saveState();
+		    renderAll();
+		}
 
-function syncDiscountTimingUI() {
-    const beforeBtn = document.getElementById('discBeforeTaxBtn');
-    const afterBtn = document.getElementById('discAfterTaxBtn');
-    if (!beforeBtn || !afterBtn) return;
-
-    const isAfter = (state.charges?.discountTiming || 'before_tax') === 'after_tax';
-    if (!isAfter) {
-        beforeBtn.className = 'py-1.5 px-2 rounded-lg transition text-center bg-white text-emerald-900 shadow-2xs';
-        afterBtn.className = 'py-1.5 px-2 rounded-lg transition text-center text-emerald-700 hover:text-emerald-900';
-    } else {
-        afterBtn.className = 'py-1.5 px-2 rounded-lg transition text-center bg-white text-emerald-900 shadow-2xs';
-        beforeBtn.className = 'py-1.5 px-2 rounded-lg transition text-center text-emerald-700 hover:text-emerald-900';
-    }
-}
+			function syncDiscountTimingUI() {
+	            const beforeBtn = document.getElementById('discBeforeTaxBtn');
+	            const afterBtn = document.getElementById('discAfterTaxBtn');
+	            if (!beforeBtn || !afterBtn) return;
+	
+	            const isAfter = (state.charges?.discountTiming || 'before_tax') === 'after_tax';
+	            if (!isAfter) {
+	                beforeBtn.className = 'py-1.5 px-2 rounded-lg transition text-center bg-emerald-600 text-white font-bold shadow-xs';
+	                afterBtn.className = 'py-1.5 px-2 rounded-lg transition text-center text-emerald-800 hover:bg-emerald-200/50';
+	            } else {
+	                afterBtn.className = 'py-1.5 px-2 rounded-lg transition text-center bg-emerald-600 text-white font-bold shadow-xs';
+	                beforeBtn.className = 'py-1.5 px-2 rounded-lg transition text-center text-emerald-800 hover:bg-emerald-200/50';
+	            }
+	        }
 
         function updateCharges() {
             saveSnapshot(1500);
@@ -1682,6 +1682,9 @@ function syncDiscountTimingUI() {
             document.getElementById('deliveryValue').value = state.charges.deliveryValue || '';
             document.getElementById('discountValue').value = state.charges.discountValue || '';
             document.getElementById('discountType').value = state.charges.discountType || 'fixed';
+
+			syncDiscountTimingUI();
+            syncRoundingUI();
         }
 
         function renderAll() {
@@ -1793,6 +1796,7 @@ function syncDiscountTimingUI() {
         }
 
         function renderItems(calc) {
+			const container = document.getElementById('itemsContainer');
             const query = (document.getElementById('itemSearch')?.value || '').trim().toLowerCase();
             const filteredItems = state.items.filter(item => {
                 if (!query) return true;
@@ -1810,7 +1814,6 @@ function syncDiscountTimingUI() {
                     </div>`;
                 return;
             }
-			const container = document.getElementById('itemsContainer');
 
             const propBtn = document.getElementById('distProportionalBtn');
             const eqBtn = document.getElementById('distEqualBtn');
@@ -1936,16 +1939,35 @@ function syncDiscountTimingUI() {
             document.getElementById('summaryFees').textContent = `+ ${formatRp(calc.totalFees)}`;
             document.getElementById('summaryDiscount').textContent = `- ${formatRp(calc.discountAmount)}`;
             document.getElementById('summaryGrandTotal').textContent = formatRp(calc.grandTotal);
+
+			syncDiscountTimingUI();
+            syncRoundingUI();
         }
 
         // ==========================================
         // TAB 3: REKAPAN PER MENU (MENU INI DIPESAN SIAPA SAJA)
         // ==========================================
+        function getItemTotalWithTax(rowTotal, calc) {
+            if (rowTotal <= 0 || calc.itemsSubtotal <= 0) return rowTotal;
+            // Jika tidak ada pajak/service/ongkir/diskon, kembalikan harga normal
+            if (Math.abs(calc.grandTotal - calc.itemsSubtotal) < 1) return rowTotal;
+
+            if (state.chargeDistribution === 'equal') {
+                const netAdjustment = calc.grandTotal - calc.itemsSubtotal;
+                const activeItemsCount = state.items.filter(i => (Number(i.price) * Number(i.qty)) > 0).length || 1;
+                return Math.max(0, rowTotal + (netAdjustment / activeItemsCount));
+            } else {
+                const multiplier = calc.grandTotal / calc.itemsSubtotal;
+                return Math.max(0, rowTotal * multiplier);
+            }
+        }
+
         function renderMenuRecap(calc) {
             const container = document.getElementById('menuRecapList');
             if (!container) return;
 
             const query = (document.getElementById('menuRecapSearch')?.value || '').trim().toLowerCase();
+            const hasTaxOrAdjustment = Math.abs(calc.grandTotal - calc.itemsSubtotal) >= 1 && calc.itemsSubtotal > 0;
 
             if (state.items.length === 0) {
                 container.innerHTML = `
@@ -1973,12 +1995,16 @@ function syncDiscountTimingUI() {
             }
 
             container.innerHTML = filteredItems.map(item => {
-                const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                const qty = Number(item.qty) || 0;
+                const rowTotal = (Number(item.price) || 0) * qty;
+                const finalRowTotal = getItemTotalWithTax(rowTotal, calc);
+                const finalUnitPrice = qty > 0 ? finalRowTotal / qty : 0;
+
                 const activeSharers = state.equalSplitAll
                     ? state.participants
                     : state.participants.filter(p => (item.sharedBy || []).includes(p.id));
 
-                const perPerson = activeSharers.length > 0 ? rowTotal / activeSharers.length : 0;
+                const perPerson = activeSharers.length > 0 ? finalRowTotal / activeSharers.length : 0;
 
                 const badgesHtml = activeSharers.length > 0
                     ? activeSharers.map(p => {
@@ -1998,12 +2024,14 @@ function syncDiscountTimingUI() {
                             <div class="min-w-0">
                                 <div class="font-display font-bold text-sm text-slate-900">${escapeHtml(item.name)}</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">
-                                    ${item.qty}x @ ${formatRp(item.price)}
+                                    ${qty}x @ ${formatRp(hasTaxOrAdjustment ? finalUnitPrice : item.price)}
+                                    ${hasTaxOrAdjustment ? `<span class="text-[10px] text-emerald-700 font-semibold">(incl. pajak)</span>` : ''}
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
-                                <div class="font-display font-extrabold text-sm text-brand-700">${formatRp(rowTotal)}</div>
-                                ${activeSharers.length > 0 ? `<div class="text-[10px] text-slate-400">${formatRp(perPerson)} / org</div>` : ''}
+                                <div class="font-display font-extrabold text-sm text-brand-700">${formatRp(finalRowTotal)}</div>
+                                ${hasTaxOrAdjustment ? `<div class="text-[10px] text-slate-400 line-through">${formatRp(rowTotal)}</div>` : ''}
+                                ${activeSharers.length > 0 ? `<div class="text-[10px] text-slate-500 font-medium">${formatRp(perPerson)} / org</div>` : ''}
                             </div>
                         </div>
 
@@ -2043,23 +2071,28 @@ function syncDiscountTimingUI() {
         }
 
         function copyMenuRecap() {
+            const calc = calculateBill();
             if (state.items.length === 0) {
                 showToast('Belum ada data menu');
                 return;
             }
+            const hasTaxOrAdjustment = Math.abs(calc.grandTotal - calc.itemsSubtotal) >= 1 && calc.itemsSubtotal > 0;
+
             let lines = [];
             lines.push(`🍽️ *REKAP PER MENU — ${state.title.toUpperCase()}*`);
             if (state.date) lines.push(`📅 ${state.date}`);
+            if (hasTaxOrAdjustment) lines.push(`ℹ️ _(Harga sudah termasuk pajak/biaya/diskon)_`);
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
 
             state.items.forEach((item, idx) => {
                 const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+                const finalRowTotal = getItemTotalWithTax(rowTotal, calc);
                 const activeSharers = state.equalSplitAll
                     ? state.participants
                     : state.participants.filter(p => (item.sharedBy || []).includes(p.id));
                 const names = activeSharers.length > 0 ? activeSharers.map(p => p.name).join(', ') : 'Belum dipilih';
 
-                lines.push(`${idx + 1}. *${item.name}* (${item.qty}x) = ${formatRp(rowTotal)}`);
+                lines.push(`${idx + 1}. *${item.name}* (${item.qty}x) = ${formatRp(finalRowTotal)}`);
                 lines.push(`   👤 Dipesan: ${names}`);
             });
 
