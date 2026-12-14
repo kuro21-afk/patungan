@@ -10,15 +10,28 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Patungan — Split Bill & Spreadsheet Kalkulator</title>
-    
-    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- LZ-String untuk Kompresi Share URL -->
-    <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+        
+    <!-- LZ-String untuk Kompresi Share URL <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script> -->
+	<!-- LZ-String: Otomatis Online CDN & Fallback Offline Lokal -->
+    <script>
+        (function() {
+            function loadLocalLzString() {
+                var localScript = document.createElement('script');
+                localScript.src = './lz-string.min.js';
+                document.head.appendChild(localScript);
+            }
 
+            if (navigator.onLine) {
+                var cdnScript = document.createElement('script');
+                cdnScript.src = 'https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js';
+                cdnScript.onerror = loadLocalLzString;
+                document.head.appendChild(cdnScript);
+            } else {
+                loadLocalLzString();
+            }
+        })();
+    </script>
+	
     <!-- Tailwind CSS -->
     <script src="./tailwind.js"></script>
     <script>
@@ -26,9 +39,9 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
+								    sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+								    display: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+								},
                     colors: {
                         brand: {
                             50: '#ecfdf5',
