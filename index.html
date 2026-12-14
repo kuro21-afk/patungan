@@ -95,11 +95,15 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-						    <h1 class="font-display font-bold text-sm leading-none tracking-tight shrink-0">Patungan</h1>
-						    <span id="appVersionBadge" class="text-[9px] font-mono font-bold bg-black/20 text-brand-100 px-1.5 py-0.5 rounded-md shrink-0">v9.4</span>
-						    <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md font-semibold shrink-0" id="headerPeopleCount">0 Org</span>
-						    <span class="text-[10px] text-brand-100 truncate" id="headerItemCount">• 0 Item</span>
-						</div>
+                            <h1 class="font-display font-bold text-sm leading-none tracking-tight shrink-0">Patungan</h1>
+                            <span id="appVersionBadge" class="text-[9px] font-mono font-bold bg-black/20 text-brand-100 px-1.5 py-0.5 rounded-md shrink-0">v9.6</span>
+                            <span id="offlineBadge" class="hidden inline-flex items-center gap-1 text-[9px] font-bold bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded-md shrink-0 shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-950 animate-pulse"></span>
+                                Offline
+                            </span>
+                            <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md font-semibold shrink-0" id="headerPeopleCount">0 Org</span>
+                            <span class="text-[10px] text-brand-100 truncate" id="headerItemCount">• 0 Item</span>
+                        </div>
                         <div class="text-xs font-display font-extrabold text-white mt-0.5 truncate" id="headerGrandTotal">
                             Total: Rp 0
                         </div>
@@ -259,6 +263,20 @@
                                     class="w-full min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-1.5 py-2 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
                             </div>
                         </div>
+
+                        <!-- Quick-Assign Pemesan Sebelum Tambah -->
+                        <div id="newItemQuickAssignWrapper" class="hidden pt-1">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-semibold text-slate-500">Dipesan oleh (opsional):</span>
+                                <button type="button" id="btnNewItemSelectAll" onclick="toggleNewItemSelectAll()" class="text-[11px] font-bold text-brand-600 hover:underline">
+                                    Pilih Semua
+                                </button>
+                            </div>
+                            <div id="newItemSharersChips" class="flex flex-wrap gap-1.5">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+
                         <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
                             <span>Tambah ke Tabel</span>
@@ -751,7 +769,8 @@
             usersSmall: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
             alert: '<svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
             arrowRight: '<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
-            chevronDown: '<svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+            chevronDown: '<svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+            copy: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
         };
 
         // ==========================================
@@ -1449,6 +1468,61 @@
             showToast(`Tagihan penuh dicatat dibayar oleh ${payer.name}`);
         }
 
+        let newItemSharedIds = [];
+
+        function toggleNewItemSharer(personId) {
+            const idx = newItemSharedIds.indexOf(personId);
+            if (idx > -1) {
+                newItemSharedIds.splice(idx, 1);
+            } else {
+                newItemSharedIds.push(personId);
+            }
+            renderNewItemQuickAssign();
+        }
+
+        function toggleNewItemSelectAll() {
+            const allIds = state.participants.map(p => p.id);
+            const isAllSelected = allIds.length > 0 && allIds.every(id => newItemSharedIds.includes(id));
+            newItemSharedIds = isAllSelected ? [] : [...allIds];
+            renderNewItemQuickAssign();
+        }
+
+        function renderNewItemQuickAssign() {
+            const wrapper = document.getElementById('newItemQuickAssignWrapper');
+            const chipsEl = document.getElementById('newItemSharersChips');
+            const selectAllBtn = document.getElementById('btnNewItemSelectAll');
+            if (!wrapper || !chipsEl) return;
+
+            if (state.participants.length === 0 || state.equalSplitAll) {
+                wrapper.classList.add('hidden');
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            newItemSharedIds = newItemSharedIds.filter(id => state.participants.some(p => p.id === id));
+
+            const isAllSelected = state.participants.every(p => newItemSharedIds.includes(p.id));
+            if (selectAllBtn) {
+                selectAllBtn.textContent = isAllSelected ? 'Reset' : 'Pilih Semua';
+            }
+
+            chipsEl.innerHTML = state.participants.map(p => {
+                const checked = newItemSharedIds.includes(p.id);
+                return `
+                    <button type="button" onclick="toggleNewItemSharer('${p.id}')"
+                        class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 max-w-full ${
+                            checked
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-2xs'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }">
+                        <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] shrink-0 ${checked ? 'bg-white text-brand-700' : 'bg-slate-200 text-slate-500'}">
+                            ${checked ? '✓' : ''}
+                        </span>
+                        <span class="truncate max-w-[100px]">${escapeHtml(p.name)}</span>
+                    </button>`;
+            }).join('');
+        }
+
         function addItem(e) {
             e.preventDefault();
             const nameEl = document.getElementById('newItemName');
@@ -1462,7 +1536,10 @@
             if (!name) return;
 
             saveSnapshot();
-            const defaultShared = state.participants.length === 1 ? [state.participants[0].id] : [];
+            const validSelected = newItemSharedIds.filter(id => state.participants.some(p => p.id === id));
+            const defaultShared = validSelected.length > 0
+                ? [...validSelected]
+                : (state.participants.length === 1 ? [state.participants[0].id] : []);
 
             state.items.unshift({
                 id: uid(),
@@ -1475,6 +1552,7 @@
             nameEl.value = '';
             priceEl.value = '';
             qtyEl.value = '1';
+            newItemSharedIds = [];
             nameEl.focus();
 
             saveState();
@@ -1754,6 +1832,7 @@
             const calc = calculateBill();
             renderHeader(calc);
             renderParticipants(calc);
+            renderNewItemQuickAssign(); // <-- Tambahkan baris ini
             renderItems(calc);
             renderChargesSummary(calc);
             renderMenuRecap(calc);
@@ -1765,6 +1844,7 @@
             const calc = calculateBill();
             renderHeader(calc);
             renderPaymentStatusBanner(calc);
+            renderNewItemQuickAssign(); // <-- Tambahkan baris ini
             renderChargesSummary(calc);
             renderMenuRecap(calc);
             renderPersonRecap(calc);
@@ -2336,6 +2416,11 @@
         // ==========================================
         // TAB 5: SUMMARY & SETTLEMENT
         // ==========================================
+        function copyTransferAmount(amount, fromName, toName) {
+            const rawDigits = String(Math.round(amount || 0));
+            copyTextToClipboard(rawDigits, `Nominal ${formatRp(amount)} (${fromName} → ${toName}) disalin!`);
+        }
+
         function renderSummaryAndSettlement(calc) {
             const settlementEl = document.getElementById('settlementList');
             const breakdownEl = document.getElementById('individualBreakdownList');
@@ -2368,18 +2453,23 @@
                         </p>
                     </div>`;
             } else {
-                settlementEl.innerHTML = warningHtml + calc.settlements.map(tx => `
+                settlementEl.innerHTML = warningHtml + calc.settlements.map(tx => {
+                    const roundedAmt = Math.round(tx.amount);
+                    return `
                     <div class="bg-white/10 backdrop-blur-xs border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0 text-xs">
                             <span class="font-bold text-rose-300 truncate">${escapeHtml(tx.from)}</span>
                             ${ICONS.arrowRight}
                             <span class="font-bold text-emerald-300 truncate">${escapeHtml(tx.to)}</span>
                         </div>
-                        <span class="font-display font-extrabold text-sm text-white bg-brand-600/80 px-2.5 py-1 rounded-xl shrink-0">
-                            ${formatRp(tx.amount)}
-                        </span>
-                    </div>
-                `).join('');
+                        <button type="button" onclick="copyTransferAmount(${roundedAmt}, '${escapeHtml(tx.from).replace(/'/g, "\\'")}', '${escapeHtml(tx.to).replace(/'/g, "\\'")}')" 
+                            title="Salin nominal angka untuk transfer"
+                            class="font-display font-extrabold text-sm text-white bg-brand-600 hover:bg-brand-500 active:scale-95 px-2.5 py-1 rounded-xl shrink-0 inline-flex items-center gap-1.5 transition cursor-pointer">
+                            <span>${formatRp(roundedAmt)}</span>
+                            ${ICONS.copy}
+                        </button>
+                    </div>`;
+                }).join('');
             }
 
             breakdownEl.innerHTML = calc.breakdown.map(p => {
@@ -2675,12 +2765,32 @@
                 .replace(/"/g, '&quot;');
         }
 
+        function updateOnlineStatus() {
+            const badge = document.getElementById('offlineBadge');
+            if (!badge) return;
+            if (navigator.onLine) {
+                badge.classList.add('hidden');
+            } else {
+                badge.classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('online', () => {
+            updateOnlineStatus();
+            showToast('Kembali online');
+        });
+        window.addEventListener('offline', () => {
+            updateOnlineStatus();
+            showToast('Mode Offline aktif — data tetap tersimpan lokal');
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             checkIncomingShareLink();
             syncInputsFromState();
             renderAll();
             updateUndoButtonUI();
+            updateOnlineStatus();
         });
     </script>
     <script>
