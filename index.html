@@ -95,10 +95,11 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <h1 class="font-display font-bold text-sm leading-none tracking-tight">Patungan</h1>
-                            <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md font-semibold" id="headerPeopleCount">0 Org</span>
-                            <span class="text-[10px] text-brand-100" id="headerItemCount">• 0 Item</span>
-                        </div>
+						    <h1 class="font-display font-bold text-sm leading-none tracking-tight shrink-0">Patungan</h1>
+						    <span id="appVersionBadge" class="text-[9px] font-mono font-bold bg-black/20 text-brand-100 px-1.5 py-0.5 rounded-md shrink-0">v9.4</span>
+						    <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md font-semibold shrink-0" id="headerPeopleCount">0 Org</span>
+						    <span class="text-[10px] text-brand-100 truncate" id="headerItemCount">• 0 Item</span>
+						</div>
                         <div class="text-xs font-display font-extrabold text-white mt-0.5 truncate" id="headerGrandTotal">
                             Total: Rp 0
                         </div>
@@ -2689,29 +2690,53 @@
         if (banner && refreshBtn) {
           banner.classList.remove('hidden');
           refreshBtn.onclick = () => {
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = 'Memuat...';
             worker.postMessage({ type: 'SKIP_WAITING' });
           };
         }
       }
 
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          if (reg.waiting) {
-            showUpdateBanner(reg.waiting);
+      function trackWorker(worker) {
+        if (!worker) return;
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          showUpdateBanner(worker);
+          return;
+        }
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdateBanner(worker);
           }
+        });
+      }
 
-          reg.addEventListener('updatefound', () => {
-            const newWorker = reg.installing;
-            if (newWorker) {
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  showUpdateBanner(newWorker);
-                }
-              });
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            // 1. Cek jika sudah ada worker baru yang menunggu aktivasi
+            if (reg.waiting) {
+              showUpdateBanner(reg.waiting);
             }
-          });
 
-          reg.update();
+            // 2. Pantau jika worker baru sedang ter-install saat halaman dimuat
+            if (reg.installing) {
+              trackWorker(reg.installing);
+            }
+
+            // 3. Pantau jika update ditemukan belakangan
+            reg.addEventListener('updatefound', () => {
+              trackWorker(reg.installing);
+            });
+
+            // 4. Paksa pengecekan versi terbaru sw.js ke server
+            reg.update().then(() => {
+              if (reg.waiting) {
+                showUpdateBanner(reg.waiting);
+              }
+            });
+          }).catch((err) => {
+            console.warn('Registrasi Service Worker gagal:', err);
+          });
         });
 
         let refreshing = false;
