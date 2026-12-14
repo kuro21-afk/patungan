@@ -1,14 +1,14 @@
-const CACHE_NAME = 'patungan-v9.2';
+const CACHE_NAME = 'patungan-v9.3';
 const ASSETS = [
   './',
   './index.html',
   './tailwind.js',
+  './lz-string.min.js',
   './manifest.json',
-  './icon-512.png',
-  'https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js'
+  './icon-512.png'
 ];
 
-// 1. Simpan aset awal (menunggu konfirmasi user lewat banner update)
+// 1. Simpan aset lokal inti (menunggu konfirmasi user lewat banner update)
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
@@ -25,13 +25,13 @@ self.addEventListener('message', (e) => {
 // 3. Hapus cache versi lama & ambil alih halaman aktif
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
-// 4. Network-First dengan validasi status 200 OK
+// 4. Network-First dengan fallback otomatis ke Cache saat offline
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
@@ -44,6 +44,13 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() =>
+        caches.match(e.request).then((cached) => {
+          if (cached) return cached;
+          if (e.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+        })
+      )
   );
 });
