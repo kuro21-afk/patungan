@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patungan-v9.8';
+const CACHE_NAME = 'patungan-v9.9';
 const ASSETS = [
   './',
   './index.html',
@@ -31,26 +31,28 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// 4. Network-First dengan fallback otomatis ke Cache saat offline
+// 4. Stale-While-Revalidate: Buka instan dari Cache, sambil perbarui cache di latar belakang
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
-          const resClone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(e.request).then((cached) => {
-          if (cached) return cached;
+    caches.match(e.request).then((cached) => {
+      const networkFetch = fetch(e.request)
+        .then((res) => {
+          if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
+            const resClone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+          }
+          return res;
+        })
+        .catch(() => {
           if (e.request.mode === 'navigate') {
             return caches.match('./index.html');
           }
-        })
-      )
+        });
+
+      // Jika sudah ada di cache, langsung tampilkan tanpa menunggu jaringan!
+      return cached || networkFetch;
+    })
   );
 });
