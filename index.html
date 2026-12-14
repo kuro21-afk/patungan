@@ -925,7 +925,8 @@
 			Number(c.deliveryValue) || 0,
 			Number(c.discountValue) || 0,
 			c.discountType === 'percent' ? 1 : 0,
-			c.discountTiming === 'after_tax' ? 1 : 0
+			c.discountTiming === 'after_tax' ? 1 : 0,
+			Number(s.roundingStep) || 1000
 		];
 
 		// Format V2 Array: [versi, judul, tanggal, peserta, item, flags]
@@ -962,6 +963,7 @@
 			items,
 			equalSplitAll: f[0] === 1,
 			roundingEnabled: f[1] === 1,
+			roundingStep: Number(f[11]) || 1000,
 			chargeDistribution: f[2] === 1 ? 'equal' : 'proportional',
 			charges: {
 				taxValue: f[3] || 0,
@@ -1795,12 +1797,15 @@
                 return `
                     <div class="inline-flex items-center gap-1 pl-1.5 pr-1.5 py-1 rounded-full border ${colorClass} shadow-2xs max-w-full focus-within:ring-2 focus-within:ring-brand-500">
                         <span class="w-5 h-5 rounded-full bg-white/80 font-display font-bold text-[11px] flex items-center justify-center shrink-0">${initial}</span>
-                        <input type="text" value="${escapeHtml(p.name)}" 
-                            onchange="updateParticipantName('${p.id}', this.value)"
-                            onkeydown="if(event.key==='Enter'){this.blur();}"
-                            aria-label="Edit nama peserta"
-                            style="width: ${Math.max(4, p.name.length + 1)}ch;"
-                            class="text-xs font-bold bg-transparent border-none focus:outline-none focus:bg-white/70 focus:rounded-md px-1 py-0.5 max-w-[130px] text-current">
+                        <div class="inline-grid items-center min-w-0">
+                            <span class="invisible whitespace-pre text-xs font-bold pl-1 pr-2 py-0.5 col-start-1 row-start-1 pointer-events-none">${escapeHtml(p.name) || ' '}</span>
+                            <input type="text" value="${escapeHtml(p.name)}" 
+                                oninput="this.previousElementSibling.textContent = this.value || ' '"
+                                onchange="updateParticipantName('${p.id}', this.value)"
+                                onkeydown="if(event.key==='Enter'){this.blur();}"
+                                aria-label="Edit nama peserta"
+                                class="w-full min-w-[2ch] max-w-[150px] text-xs font-bold bg-transparent border-none focus:outline-none focus:bg-white/70 focus:rounded-md pl-1 pr-0.5 py-0.5 col-start-1 row-start-1 text-current">
+                        </div>
                         <button onclick="removeParticipant('${p.id}')" class="hover:bg-black/10 rounded-full p-0.5 transition shrink-0 flex items-center justify-center" title="Hapus">
                             ${ICONS.x}
                         </button>
@@ -1856,7 +1861,37 @@
         }
 
         function renderItems(calc) {
-			const container = document.getElementById('itemsContainer');
+            const container = document.getElementById('itemsContainer');
+
+            // 1. Update highlight tombol Proporsional vs Bagi Rata terlebih dahulu
+            const propBtn = document.getElementById('distProportionalBtn');
+            const eqBtn = document.getElementById('distEqualBtn');
+            const helper = document.getElementById('distHelperText');
+
+            if (state.chargeDistribution === 'proportional') {
+                propBtn.className = 'py-2 px-2 rounded-xl transition text-center bg-white text-slate-900 shadow-xs';
+                eqBtn.className = 'py-2 px-2 rounded-xl transition text-center text-slate-500 hover:text-slate-700';
+                helper.textContent = 'Pajak & diskon dihitung sesuai persentase belanja masing-masing orang (paling adil).';
+            } else {
+                eqBtn.className = 'py-2 px-2 rounded-xl transition text-center bg-white text-slate-900 shadow-xs';
+                propBtn.className = 'py-2 px-2 rounded-xl transition text-center text-slate-500 hover:text-slate-700';
+                helper.textContent = 'Pajak, ongkir & diskon dibagi sama rata ke semua peserta.';
+            }
+
+            // 2. Jika daftar pesanan memang masih kosong
+            if (state.items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                            ${ICONS.utensils}
+                        </div>
+                        <h3 class="font-display font-bold text-sm text-slate-700">Belum Ada Pesanan</h3>
+                        <p class="text-xs text-slate-400 mt-1">Tambahkan menu makanan/minuman atau biaya pengeluaran di formulir atas.</p>
+                    </div>`;
+                return;
+            }
+
+            // 3. Filter pencarian item
             const query = (document.getElementById('itemSearch')?.value || '').trim().toLowerCase();
             const filteredItems = state.items.filter(item => {
                 if (!query) return true;
@@ -1875,32 +1910,7 @@
                 return;
             }
 
-            const propBtn = document.getElementById('distProportionalBtn');
-            const eqBtn = document.getElementById('distEqualBtn');
-            const helper = document.getElementById('distHelperText');
-
-            if (state.chargeDistribution === 'proportional') {
-                propBtn.className = 'py-2 px-2 rounded-xl transition text-center bg-white text-slate-900 shadow-xs';
-                eqBtn.className = 'py-2 px-2 rounded-xl transition text-center text-slate-500 hover:text-slate-700';
-                helper.textContent = 'Pajak & diskon dihitung sesuai persentase belanja masing-masing orang (paling adil).';
-            } else {
-                eqBtn.className = 'py-2 px-2 rounded-xl transition text-center bg-white text-slate-900 shadow-xs';
-                propBtn.className = 'py-2 px-2 rounded-xl transition text-center text-slate-500 hover:text-slate-700';
-                helper.textContent = 'Pajak, ongkir & diskon dibagi sama rata ke semua peserta.';
-            }
-
-            if (state.items.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
-                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
-                            ${ICONS.utensils}
-                        </div>
-                        <h3 class="font-display font-bold text-sm text-slate-700">Belum Ada Pesanan</h3>
-                        <p class="text-xs text-slate-400 mt-1">Tambahkan menu makanan/minuman atau biaya pengeluaran di formulir atas.</p>
-                    </div>`;
-                return;
-            }
-
+            // 4. Render daftar item
             container.innerHTML = filteredItems.map(item => {
                 const rowTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
                 const validSharers = (item.sharedBy || []).filter(id => state.participants.some(p => p.id === id));
@@ -2179,6 +2189,8 @@
             if (!container) return;
 
             const query = (document.getElementById('personRecapSearch')?.value || '').trim().toLowerCase();
+            const hasAdjustment = Math.abs(calc.grandTotal - calc.itemsSubtotal) >= 1 && calc.itemsSubtotal > 0;
+            const adjustmentLabel = getAdjustmentLabel(calc);
 
             if (state.participants.length === 0) {
                 container.innerHTML = `
@@ -2206,9 +2218,18 @@
                 const colorClass = AVATAR_COLORS[p.colorIndex % AVATAR_COLORS.length];
                 const initial = p.name.charAt(0).toUpperCase();
                 const extraFees = p.tax + p.service + p.delivery;
+                const roundDiff = Math.round(p.totalBill - p.rawTotalBill);
+
+                // Rasio penyesuaian pajak/biaya/diskon aktual milik orang ini
+                const personMultiplier = (hasAdjustment && p.baseSubtotal > 0)
+                    ? (p.rawTotalBill / p.baseSubtotal)
+                    : 1;
 
                 const menuListHtml = p.itemsDetail.length > 0
-                    ? p.itemsDetail.map(d => `
+                    ? p.itemsDetail.map(d => {
+                        const finalItemShare = d.myShare * personMultiplier;
+                        const showDiffPrice = hasAdjustment && Math.abs(finalItemShare - d.myShare) >= 1;
+                        return `
                         <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-b-0 text-xs">
                             <div class="min-w-0">
                                 <span class="font-semibold text-slate-800">${escapeHtml(d.name)}</span>
@@ -2216,8 +2237,12 @@
                                     (${d.qty}x${d.sharedCount > 1 ? ` • patungan ÷${d.sharedCount}` : ''})
                                 </span>
                             </div>
-                            <span class="font-bold text-slate-700 shrink-0">${formatRp(d.myShare)}</span>
-                        </div>`).join('')
+                            <div class="text-right shrink-0">
+                                <div class="font-bold text-slate-800">${formatRp(finalItemShare)}</div>
+                                ${showDiffPrice ? `<div class="text-[10px] text-slate-400 line-through">${formatRp(d.myShare)}</div>` : ''}
+                            </div>
+                        </div>`;
+                    }).join('')
                     : `<div class="text-xs text-slate-400 italic py-2">Belum memesan menu apa pun</div>`;
 
                 return `
@@ -2227,7 +2252,10 @@
                                 <span class="w-9 h-9 rounded-2xl border ${colorClass} font-display font-extrabold text-sm flex items-center justify-center shrink-0">${initial}</span>
                                 <div class="min-w-0">
                                     <div class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</div>
-                                    <div class="text-[11px] text-slate-500">${p.itemsDetail.length} menu dipesan</div>
+                                    <div class="text-[11px] text-slate-500">
+                                        ${p.itemsDetail.length} menu dipesan
+                                        ${hasAdjustment && adjustmentLabel && p.itemsDetail.length > 0 ? `<span class="text-[10px] text-emerald-700 font-semibold">• ${adjustmentLabel}</span>` : ''}
+                                    </div>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
@@ -2240,11 +2268,12 @@
                             ${menuListHtml}
                         </div>
 
-                        ${(extraFees > 0 || p.discount > 0) ? `
+                        ${(extraFees > 0 || p.discount > 0 || (state.roundingEnabled && roundDiff > 0)) ? `
                         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 px-1">
                             <span>Menu: <b>${formatRp(p.baseSubtotal)}</b></span>
                             ${extraFees > 0 ? `<span>Pajak/Biaya: <b>+${formatRp(extraFees)}</b></span>` : ''}
                             ${p.discount > 0 ? `<span class="text-emerald-600">Diskon: <b>-${formatRp(p.discount)}</b></span>` : ''}
+                            ${state.roundingEnabled && roundDiff > 0 ? `<span class="text-amber-600">Bulat: <b>+${formatRp(roundDiff)}</b></span>` : ''}
                         </div>` : ''}
                     </div>`;
             }).join('');
@@ -2256,23 +2285,33 @@
                 showToast('Belum ada data peserta');
                 return;
             }
+            const hasAdjustment = Math.abs(calc.grandTotal - calc.itemsSubtotal) >= 1 && calc.itemsSubtotal > 0;
+            const adjustmentLabel = getAdjustmentLabel(calc);
+
             let lines = [];
             lines.push(`🧾 *REKAP PESANAN PER ORANG — ${state.title.toUpperCase()}*`);
             if (state.date) lines.push(`📅 ${state.date}`);
+            if (hasAdjustment && adjustmentLabel) {
+                lines.push(`ℹ️ _(Harga tiap item sudah ${adjustmentLabel})_`);
+            }
             if (state.roundingEnabled) lines.push(`🔄 _(Dibulatkan ke atas kelipatan ${formatRp(getRoundingStep())})_`);
             lines.push(`━━━━━━━━━━━━━━━━━━━━`);
 
             calc.breakdown.forEach(p => {
                 const extraFees = p.tax + p.service + p.delivery;
                 const roundDiff = Math.round(p.totalBill - p.rawTotalBill);
+                const personMultiplier = (hasAdjustment && p.baseSubtotal > 0)
+                    ? (p.rawTotalBill / p.baseSubtotal)
+                    : 1;
 
                 lines.push(`👤 *${p.name}* (Total: *${formatRp(p.totalBill)}*)`);
                 if (p.itemsDetail.length === 0) {
                     lines.push(`   • Tidak ada pesanan`);
                 } else {
                     p.itemsDetail.forEach(d => {
+                        const finalItemShare = d.myShare * personMultiplier;
                         const shareInfo = d.sharedCount > 1 ? ` [÷${d.sharedCount}]` : '';
-                        lines.push(`   • ${d.name}${shareInfo}: ${formatRp(d.myShare)}`);
+                        lines.push(`   • ${d.name}${shareInfo}: *${formatRp(finalItemShare)}*`);
                     });
                 }
 
