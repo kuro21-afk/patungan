@@ -2805,6 +2805,10 @@
             updateUndoButtonUI();
             updateOnlineStatus();
         });
+		
+		window.addEventListener('hashchange', () => {
+            checkIncomingShareLink();
+        });
     </script>
     <script>
       function showUpdateBanner(worker) {
