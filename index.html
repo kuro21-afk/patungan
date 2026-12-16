@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.4 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.5 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.4) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.5) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.4</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.5</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -178,17 +178,34 @@
       </div>
 
       <!-- Form Tambah 1 Item -->
-      <div class="grid grid-cols-12 gap-2">
-        <input id="itemNameInput" type="text" placeholder="Nama menu / barang"
-          class="col-span-6 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="itemQtyInput" type="number" value="1" min="1" placeholder="Qty"
-          class="col-span-2 px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="itemPriceInput" type="number" placeholder="Harga satuan" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem();}"
-          class="col-span-4 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <div class="space-y-2">
+        <div class="grid grid-cols-12 gap-2">
+          <input id="itemNameInput" type="text" placeholder="Nama menu / barang"
+            class="col-span-6 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="itemQtyInput" type="number" value="1" min="1" placeholder="Qty"
+            class="col-span-2 px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="itemPriceInput" type="number" placeholder="Harga satuan" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem();}"
+            class="col-span-4 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Opsi 1: Chip Pemesan Opsional (Default Mati Semua, Max-H-20 Scrollable) -->
+        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Pemesan item ini <span id="newItemDraftCountLabel" class="text-slate-400">(opsional, default mati)</span>
+            </span>
+            <button type="button" id="newItemDraftToggleAllBtn" onclick="toggleAllNewItemDraftAssignees()"
+              class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 text-[10px] font-semibold">
+              Semua
+            </button>
+          </div>
+          <div id="newItemDraftAssignees" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <button type="button" onclick="addItem()" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold tracking-wide btn-press">
+          + Tambah Item ke Daftar
+        </button>
       </div>
-      <button type="button" onclick="addItem()" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold tracking-wide btn-press">
-        + Tambah Item ke Daftar
-      </button>
 
       <!-- List Items -->
       <div id="itemsContainer" class="space-y-2.5 pt-1"></div>
@@ -490,6 +507,9 @@
     let waitingWorker = null;
     let editingMemberIndex = null;
     let editingItemId = null;
+
+    // Draft pemesan opsional di form Tambah Item (default mati semua [])
+    let newItemDraftAssignees = [];
 
     // Search & Filter State
     let searchQuery = '';
@@ -825,7 +845,6 @@
         return;
       }
 
-      // Jika sedang terfilter/tersembunyi karena pencarian, reset dulu agar target terlihat
       if (searchQuery !== '') {
         searchQuery = '';
         const input = document.getElementById('globalSearchInput');
@@ -840,7 +859,7 @@
       if (cardEl) {
         cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         cardEl.classList.remove('highlight-pulse');
-        void cardEl.offsetWidth; // trigger reflow so animation restarts
+        void cardEl.offsetWidth;
         cardEl.classList.add('highlight-pulse');
         showToast(`Menuju item belum dipilih: "${targetItem.name}"`);
       }
@@ -1030,6 +1049,9 @@
         }
       });
 
+      // Sinkronkan draft form jika nama lama sempat dipilih di form
+      newItemDraftAssignees = newItemDraftAssignees.map(a => (a === oldName ? newName : a));
+
       editingMemberIndex = null;
       closeModal('editMemberModal');
       saveState();
@@ -1052,8 +1074,68 @@
           it.assignees = it.assignees.filter(m => m !== name);
         }
       });
+      newItemDraftAssignees = newItemDraftAssignees.filter(m => m !== name);
       saveState();
       renderAll();
+    }
+
+    // Draft Pemesan Opsional di Form Input Item
+    function toggleNewItemDraftAssigneeByIdx(memberIdx) {
+      const bill = getActiveBill();
+      const memberName = bill.members[memberIdx];
+      if (!memberName) return;
+      if (newItemDraftAssignees.includes(memberName)) {
+        newItemDraftAssignees = newItemDraftAssignees.filter(m => m !== memberName);
+      } else {
+        newItemDraftAssignees.push(memberName);
+      }
+      renderNewItemDraftAssignees();
+    }
+
+    function toggleAllNewItemDraftAssignees() {
+      const bill = getActiveBill();
+      const validDraft = newItemDraftAssignees.filter(m => bill.members.includes(m));
+      if (validDraft.length === bill.members.length) {
+        newItemDraftAssignees = [];
+      } else {
+        newItemDraftAssignees = [...bill.members];
+      }
+      renderNewItemDraftAssignees();
+    }
+
+    function renderNewItemDraftAssignees() {
+      const bill = getActiveBill();
+      newItemDraftAssignees = newItemDraftAssignees.filter(m => bill.members.includes(m));
+      const allSelected = newItemDraftAssignees.length === bill.members.length && bill.members.length > 0;
+
+      const countLabel = document.getElementById('newItemDraftCountLabel');
+      if (countLabel) {
+        countLabel.textContent = newItemDraftAssignees.length > 0
+          ? `(${newItemDraftAssignees.length} dipilih)`
+          : '(opsional, default mati)';
+        countLabel.className = newItemDraftAssignees.length > 0
+          ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+          : 'text-slate-400';
+      }
+
+      const toggleBtn = document.getElementById('newItemDraftToggleAllBtn');
+      if (toggleBtn) {
+        toggleBtn.textContent = allSelected ? 'Reset' : 'Semua';
+      }
+
+      const container = document.getElementById('newItemDraftAssignees');
+      if (!container) return;
+      container.innerHTML = bill.members.map((m, mIdx) => {
+        const active = newItemDraftAssignees.includes(m);
+        return `
+          <button type="button" onclick="toggleNewItemDraftAssigneeByIdx(${mIdx})"
+            class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active
+              ? 'bg-emerald-600 text-white shadow-2xs'
+              : 'bg-slate-200/80 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">
+            ${escapeHtml(m)}
+          </button>
+        `;
+      }).join('');
     }
 
     function addItem() {
@@ -1072,17 +1154,21 @@
       }
 
       const bill = getActiveBill();
+      const chosenAssignees = newItemDraftAssignees.filter(m => bill.members.includes(m));
+
       bill.items.push({
         id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         name,
         qty,
         price,
-        assignees: [] // Default pemesan MATI SEMUA
+        assignees: [...chosenAssignees] // Menggunakan pilihan di form (default mati semua [])
       });
 
+      // Reset form & reset draft pemesan kembali mati semua untuk item berikutnya
       nameEl.value = '';
       qtyEl.value = '1';
       priceEl.value = '';
+      newItemDraftAssignees = [];
       nameEl.focus();
       saveState();
       renderAll();
@@ -1241,6 +1327,7 @@
       bill.paidBy = {};
       bill.members.forEach(m => bill.paidBy[m] = 0);
       bill.items.forEach(it => it.assignees = []);
+      newItemDraftAssignees = [];
       saveState();
       renderAll();
       closeModal('groupModal');
@@ -1375,6 +1462,7 @@
       const newBill = createDefaultBill(title.trim() || 'Patungan Baru');
       appState.bills.unshift(newBill);
       appState.activeBillId = newBill.id;
+      newItemDraftAssignees = [];
       saveState();
       renderAll();
       showToast('Nota baru dibuat');
@@ -1382,6 +1470,7 @@
 
     function switchBill(billId) {
       appState.activeBillId = billId;
+      newItemDraftAssignees = [];
       saveState();
       renderAll();
       closeModal('historyModal');
@@ -1396,6 +1485,7 @@
       appState.bills = appState.bills.filter(b => b.id !== billId);
       if (appState.activeBillId === billId) {
         appState.activeBillId = appState.bills[0].id;
+        newItemDraftAssignees = [];
       }
       saveState();
       renderBillsHistory();
@@ -1669,7 +1759,7 @@
       document.getElementById('discountInput').value = bill.discount || '';
       document.getElementById('roundStepSelect').value = String(bill.roundStep || 0);
 
-      // Render Members (highlight matching member if searching)
+      // Render Members
       const membersEl = document.getElementById('membersList');
       membersEl.innerHTML = bill.members.map((m, idx) => {
         const isMatch = q.length > 0 && m.toLowerCase().includes(q);
@@ -1685,6 +1775,9 @@
           </span>
         `;
       }).join('');
+
+      // Render Draft Assignees in Add-Item Form
+      renderNewItemDraftAssignees();
 
       // Filter Items
       const filteredItems = bill.items.filter(it => {
@@ -1809,7 +1902,7 @@
       document.getElementById('subtotalDisplay').textContent = formatRp(calc.subtotal);
       document.getElementById('netExtraDisplay').textContent = (calc.netExtra >= 0 ? '+' : '') + formatRp(calc.netExtra);
 
-      // Summary Tab Content (also filters by search query if matching member/item)
+      // Summary Tab Content
       const summaryEl = document.getElementById('summaryContent');
       if (summaryTab === 'detail') {
         const visibleMembers = q.length > 0

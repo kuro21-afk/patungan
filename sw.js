@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patungan-v11.4';
+const CACHE_NAME = 'patungan-v11.5';
 const CORE_ASSETS = [
   './',
   './index.html',
