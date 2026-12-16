@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.3 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.4 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -39,13 +39,20 @@
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .btn-press:active { transform: scale(0.97); transition: transform 0.08s ease; }
+    @keyframes itemHighlightPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+      30%, 70% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.55); }
+    }
+    .highlight-pulse {
+      animation: itemHighlightPulse 1.4s ease-in-out 2;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen pb-28">
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.3) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.4) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -59,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.3</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.4</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -85,7 +92,32 @@
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-lg mx-auto px-4 pt-3 space-y-4">
+
+    <!-- Search Bar & Quick Filter di Bawah Header -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-2.5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-2">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="globalSearchInput" type="search" placeholder="Cari menu, nama anggota, atau status..." oninput="handleSearchInput(this.value)"
+            class="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" title="Hapus pencarian"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center">
+            &times;
+          </button>
+        </div>
+        <button type="button" id="filterUnassignedBtn" onclick="toggleUnassignedFilter()"
+          class="shrink-0 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent text-[11px] font-semibold btn-press">
+          Belum Dipilih
+        </button>
+      </div>
+      <div id="searchStatusBar" class="hidden flex items-center justify-between px-1 text-[11px] text-slate-500 dark:text-slate-400">
+        <span id="searchStatusText"></span>
+        <button type="button" onclick="clearSearch()" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Reset Filter</button>
+      </div>
+    </section>
 
     <!-- Judul Acara & Quick Tools -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
@@ -137,7 +169,7 @@
     </section>
 
     <!-- Daftar Item Pesanan -->
-    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+    <section id="itemsSection" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Daftar Item (<span id="itemCountLabel">0</span>)</h2>
         <button type="button" onclick="openModal('bulkItemModal')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
@@ -239,8 +271,16 @@
         </div>
       </div>
 
-      <!-- Warning item belum punya pemesan -->
-      <div id="unassignedWarning" class="hidden text-[11px] px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"></div>
+      <!-- Interactive Warning item belum punya pemesan -->
+      <div id="unassignedWarning" onclick="jumpToNextUnassignedItem()" role="button" tabindex="0"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToNextUnassignedItem();}"
+        class="hidden cursor-pointer text-[11px] px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 flex items-center justify-between gap-2 transition-colors btn-press">
+        <span id="unassignedWarningText" class="leading-snug"></span>
+        <span class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold text-[10px] shadow-2xs flex items-center gap-1">
+          <span>Lihat Item</span>
+          <svg class="w-3 h-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+        </span>
+      </div>
 
       <!-- Summary Content -->
       <div id="summaryContent" class="space-y-2"></div>
@@ -450,6 +490,11 @@
     let waitingWorker = null;
     let editingMemberIndex = null;
     let editingItemId = null;
+
+    // Search & Filter State
+    let searchQuery = '';
+    let filterOnlyUnassigned = false;
+    let unassignedCycleIndex = 0;
 
     function createDefaultBill(title = 'Patungan Baru') {
       return {
@@ -714,7 +759,7 @@
       }
     }
 
-    // ================= HELPERS & UI =================
+    // ================= HELPERS & SEARCH / JUMP =================
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -746,6 +791,59 @@
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function handleSearchInput(val) {
+      searchQuery = String(val || '').trim();
+      renderAll();
+    }
+
+    function toggleUnassignedFilter() {
+      filterOnlyUnassigned = !filterOnlyUnassigned;
+      renderAll();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      filterOnlyUnassigned = false;
+      const input = document.getElementById('globalSearchInput');
+      if (input) input.value = '';
+      renderAll();
+    }
+
+    function jumpToNextUnassignedItem() {
+      const bill = getActiveBill();
+      const unassignedItems = bill.items.filter(it => {
+        const assigned = Array.isArray(it.assignees)
+          ? it.assignees.filter(m => bill.members.includes(m))
+          : [];
+        return assigned.length === 0;
+      });
+
+      if (unassignedItems.length === 0) {
+        showToast('Semua item sudah memiliki pemesan!');
+        return;
+      }
+
+      // Jika sedang terfilter/tersembunyi karena pencarian, reset dulu agar target terlihat
+      if (searchQuery !== '') {
+        searchQuery = '';
+        const input = document.getElementById('globalSearchInput');
+        if (input) input.value = '';
+        renderAll();
+      }
+
+      const targetItem = unassignedItems[unassignedCycleIndex % unassignedItems.length];
+      unassignedCycleIndex = (unassignedCycleIndex + 1) % unassignedItems.length;
+
+      const cardEl = document.getElementById('item-card-' + targetItem.id);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cardEl.classList.remove('highlight-pulse');
+        void cardEl.offsetWidth; // trigger reflow so animation restarts
+        cardEl.classList.add('highlight-pulse');
+        showToast(`Menuju item belum dipilih: "${targetItem.name}"`);
+      }
     }
 
     function openModal(id) {
@@ -869,7 +967,7 @@
       };
     }
 
-    // ================= BILL, MEMBER & ITEM ACTIONS (INDEX-SAFE) =================
+    // ================= BILL, MEMBER & ITEM ACTIONS =================
     function updateBillTitle(val) {
       const bill = getActiveBill();
       bill.title = val || 'Patungan Tanpa Judul';
@@ -1543,6 +1641,23 @@
 
     function renderAll() {
       const bill = getActiveBill();
+      const q = searchQuery.toLowerCase();
+      const hasActiveFilter = q.length > 0 || filterOnlyUnassigned;
+
+      // Update Search Bar UI
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        if (q.length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
+      const filterBtn = document.getElementById('filterUnassignedBtn');
+      if (filterBtn) {
+        filterBtn.className = filterOnlyUnassigned
+          ? 'shrink-0 px-2.5 py-2 rounded-xl bg-amber-500 text-white border border-amber-500 text-[11px] font-bold btn-press shadow-2xs'
+          : 'shrink-0 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent text-[11px] font-semibold btn-press';
+      }
+
       document.getElementById('billTitleInput').value = bill.title;
       document.getElementById('activeBillSubtitle').textContent = bill.title;
       document.getElementById('memberCountLabel').textContent = bill.members.length;
@@ -1554,29 +1669,63 @@
       document.getElementById('discountInput').value = bill.discount || '';
       document.getElementById('roundStepSelect').value = String(bill.roundStep || 0);
 
-      // Render Members using safe numeric indices
+      // Render Members (highlight matching member if searching)
       const membersEl = document.getElementById('membersList');
-      membersEl.innerHTML = bill.members.map((m, idx) => `
-        <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold animate-pop">
-          <button type="button" onclick="openEditMemberModalByIdx(${idx})" title="Edit nama anggota" class="hover:underline flex items-center gap-1">
-            <span>${escapeHtml(m)}</span>
-            <svg class="w-3 h-3 opacity-60 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-          </button>
-          <button type="button" onclick="removeMemberByIdx(${idx})" title="Hapus anggota" class="text-emerald-600 hover:text-rose-500 font-bold leading-none pl-1">&times;</button>
-        </span>
-      `).join('');
+      membersEl.innerHTML = bill.members.map((m, idx) => {
+        const isMatch = q.length > 0 && m.toLowerCase().includes(q);
+        return `
+          <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full ${isMatch
+            ? 'bg-amber-100 dark:bg-amber-900/70 text-amber-900 dark:text-amber-100 border-amber-400 ring-2 ring-amber-400/50'
+            : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800'} border text-xs font-semibold animate-pop">
+            <button type="button" onclick="openEditMemberModalByIdx(${idx})" title="Edit nama anggota" class="hover:underline flex items-center gap-1">
+              <span>${escapeHtml(m)}</span>
+              <svg class="w-3 h-3 opacity-60 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button type="button" onclick="removeMemberByIdx(${idx})" title="Hapus anggota" class="text-emerald-600 hover:text-rose-500 font-bold leading-none pl-1">&times;</button>
+          </span>
+        `;
+      }).join('');
+
+      // Filter Items
+      const filteredItems = bill.items.filter(it => {
+        const assigned = Array.isArray(it.assignees)
+          ? it.assignees.filter(m => bill.members.includes(m))
+          : [];
+        if (filterOnlyUnassigned && assigned.length > 0) return false;
+        if (q.length > 0) {
+          const matchName = it.name.toLowerCase().includes(q);
+          const matchAssignee = assigned.some(m => m.toLowerCase().includes(q));
+          const matchPrice = String(it.price).includes(q) || String(it.price * it.qty).includes(q);
+          const matchStatus = (q.includes('belum') || q.includes('kosong') || q.includes('mati')) && assigned.length === 0;
+          return matchName || matchAssignee || matchPrice || matchStatus;
+        }
+        return true;
+      });
+
+      const statusBar = document.getElementById('searchStatusBar');
+      const statusText = document.getElementById('searchStatusText');
+      if (statusBar && statusText) {
+        if (hasActiveFilter) {
+          statusBar.classList.remove('hidden');
+          statusText.textContent = `Menampilkan ${filteredItems.length} dari ${bill.items.length} item`;
+        } else {
+          statusBar.classList.add('hidden');
+        }
+      }
 
       // Render Items
       const itemsEl = document.getElementById('itemsContainer');
       if (bill.items.length === 0) {
         itemsEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada item pesanan. Tambahkan di atas atau gunakan Smart Paste.</p>';
+      } else if (filteredItems.length === 0) {
+        itemsEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Tidak ada item yang cocok dengan pencarian / filter saat ini.</p>';
       } else {
-        itemsEl.innerHTML = bill.items.map(it => {
+        itemsEl.innerHTML = filteredItems.map(it => {
           const assigned = Array.isArray(it.assignees) ? it.assignees : [];
           const allSelected = assigned.length === bill.members.length && bill.members.length > 0;
           const totalLine = it.price * it.qty;
           return `
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${assigned.length === 0 ? 'border-amber-300/80 dark:border-amber-700/70' : 'border-slate-200/70 dark:border-slate-700/70'} space-y-2 animate-pop">
+            <div id="item-card-${it.id}" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${assigned.length === 0 ? 'border-amber-300/80 dark:border-amber-700/70' : 'border-slate-200/70 dark:border-slate-700/70'} space-y-2 animate-pop transition-shadow">
               <div class="flex items-start justify-between gap-2">
                 <div onclick="openEditItemModal('${it.id}')" class="cursor-pointer group flex-1 min-w-0">
                   <div class="flex items-center gap-1.5">
@@ -1620,8 +1769,9 @@
     function renderSummaryAndTalangan() {
       const bill = getActiveBill();
       const calc = calculateBill();
+      const q = searchQuery.toLowerCase();
 
-      // Talangan Inputs using safe numeric indices
+      // Talangan Inputs
       const talanganEl = document.getElementById('talanganContainer');
       talanganEl.innerHTML = bill.members.map((m, idx) => `
         <div class="flex items-center justify-between gap-2">
@@ -1644,11 +1794,12 @@
         warnEl.classList.add('hidden');
       }
 
-      // Unassigned items warning
+      // Clickable Unassigned items warning
       const unWarnEl = document.getElementById('unassignedWarning');
+      const unWarnText = document.getElementById('unassignedWarningText');
       if (calc.unassignedCount > 0) {
         unWarnEl.classList.remove('hidden');
-        unWarnEl.textContent = `Ada ${calc.unassignedCount} item yang belum dipilih pemesannya (belum masuk tagihan anggota).`;
+        unWarnText.textContent = `Ada ${calc.unassignedCount} item yang belum dipilih pemesannya (belum masuk tagihan anggota).`;
       } else {
         unWarnEl.classList.add('hidden');
       }
@@ -1658,10 +1809,15 @@
       document.getElementById('subtotalDisplay').textContent = formatRp(calc.subtotal);
       document.getElementById('netExtraDisplay').textContent = (calc.netExtra >= 0 ? '+' : '') + formatRp(calc.netExtra);
 
-      // Summary Tab Content
+      // Summary Tab Content (also filters by search query if matching member/item)
       const summaryEl = document.getElementById('summaryContent');
       if (summaryTab === 'detail') {
-        summaryEl.innerHTML = bill.members.map(m => {
+        const visibleMembers = q.length > 0
+          ? bill.members.filter(m => m.toLowerCase().includes(q) || (calc.memberItems[m] || []).some(it => it.name.toLowerCase().includes(q)))
+          : bill.members;
+        const listToRender = visibleMembers.length > 0 ? visibleMembers : bill.members;
+
+        summaryEl.innerHTML = listToRender.map(m => {
           const total = calc.memberTotals[m] || 0;
           const items = calc.memberItems[m] || [];
           return `
