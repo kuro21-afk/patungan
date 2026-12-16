@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.6 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.7 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.6) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.7) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.6</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.7</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -74,6 +74,10 @@
 
       <!-- Header Actions -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openModal('importLinkModal')" title="Impor Link Share / Kode #data=" class="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80 hover:bg-sky-100 dark:hover:bg-sky-900 btn-press">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+
         <button type="button" onclick="openModal('historyModal')" title="Riwayat Multi-Tagihan" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press relative">
           <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
           <span id="historyBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center pointer-events-none">1</span>
@@ -122,14 +126,19 @@
     <!-- Judul Acara & Quick Tools -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex-1">
+        <div class="flex-1 min-w-0">
           <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Judul Acara / Nota</label>
           <input id="billTitleInput" type="text" placeholder="Contoh: Christmas Dinner" oninput="updateBillTitle(this.value)"
             class="w-full mt-0.5 text-base font-bold bg-transparent border-b border-dashed border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none pb-1" />
         </div>
-        <button type="button" onclick="createNewBillPrompt()" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 btn-press">
-          + Nota Baru
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openModal('importLinkModal')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-xs font-semibold border border-sky-200 dark:border-sky-800 btn-press">
+            Impor Link
+          </button>
+          <button type="button" onclick="createNewBillPrompt()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 btn-press">
+            + Nota Baru
+          </button>
+        </div>
       </div>
 
       <!-- Quick Automation Bar -->
@@ -308,7 +317,7 @@
       <!-- Summary Content -->
       <div id="summaryContent" class="space-y-2"></div>
 
-      <!-- Action Buttons: 2x2 Grid (Rekap Order, Salin Teks WA, Simpan Struk PNG, Link Share) -->
+      <!-- Action Buttons: Rekap Order, Salin Tagihan WA, Simpan Struk PNG, Link Share, Impor Link -->
       <div class="grid grid-cols-2 gap-2 pt-2">
         <button type="button" onclick="openModal('orderRecapModal')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs shadow-sm btn-press">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
@@ -327,7 +336,12 @@
 
         <button type="button" onclick="copyShareLink()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white font-semibold text-xs shadow-sm btn-press">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-          <span>Link Share</span>
+          <span>Salin Link Share</span>
+        </button>
+
+        <button type="button" onclick="openModal('importLinkModal')" class="col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Impor Link Share / Kode #data=</span>
         </button>
       </div>
     </section>
@@ -533,6 +547,38 @@
     </div>
   </div>
 
+  <!-- MODAL 10: Impor Link Share / Kode #data= (Untuk APK & Offline) -->
+  <div id="importLinkModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Impor Link Share / Kode Nota</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tempel seluruh pesan WhatsApp, link URL, atau kode <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded">#data=...</code></p>
+        </div>
+        <button type="button" onclick="closeModal('importLinkModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex justify-end">
+          <button type="button" onclick="pasteFromClipboardToImport()" class="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[11px] font-bold btn-press">
+            Tempel dari Clipboard
+          </button>
+        </div>
+        <textarea id="importLinkTextarea" rows="4" placeholder="Tempel link https://...#data=... atau seluruh chat WhatsApp yang berisi link tagihan di sini..."
+          class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeModal('importLinkModal')" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs btn-press">
+          Batal
+        </button>
+        <button type="button" onclick="processManualShareImport()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm btn-press">
+          Muat Nota Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-bold shadow-xl animate-toast whitespace-nowrap"></div>
 
@@ -555,7 +601,7 @@
     let savedGroups = [];
     let rekeningInfo = { bank: '', number: '', name: '', include: true };
     let summaryTab = 'detail';
-    let orderRecapTab = 'resto'; // 'resto' | 'dist'
+    let orderRecapTab = 'resto';
     let waitingWorker = null;
     let editingMemberIndex = null;
     let editingItemId = null;
@@ -723,6 +769,65 @@
       return [2, bill.title, bill.date || new Date().toISOString().slice(0, 10), membersArr, itemsArr, extrasArr];
     }
 
+    function extractPayloadFromInput(rawInput) {
+      const text = String(rawInput || '').trim();
+      if (!text) return null;
+
+      // 1. Cari pola #data=... atau ?data=... atau ?d=... di dalam teks / URL / pesan WhatsApp
+      const dataParamMatch = text.match(/(?:[#?&](?:data|d)=)([A-Za-z0-9+/_=-]+)/i);
+      if (dataParamMatch && dataParamMatch[1]) {
+        try {
+          return decodeURIComponent(dataParamMatch[1]);
+        } catch (e) {
+          return dataParamMatch[1];
+        }
+      }
+
+      // 2. Jika pengguna langsung menempelkan string terkompresi LZString murni (tanpa URL)
+      const cleaned = text.replace(/\s+/g, '');
+      if (cleaned.length >= 16 && /^[A-Za-z0-9+/_=-]+$/.test(cleaned)) {
+        return cleaned;
+      }
+
+      return null;
+    }
+
+    function importBillFromEncodedString(encodedPayload, isManualImport = false) {
+      if (!encodedPayload || typeof LZString === 'undefined') return false;
+      try {
+        const decompressed = LZString.decompressFromEncodedURIComponent(encodedPayload);
+        if (!decompressed) return false;
+
+        const parsedShare = JSON.parse(decompressed);
+        const importedBill = Array.isArray(parsedShare)
+          ? parseCompactArrayBill(parsedShare)
+          : parseLegacyObjectBill(parsedShare);
+
+        if (importedBill && importedBill.members && importedBill.items) {
+          if (isManualImport) {
+            // Untuk impor manual via modal, selalu buat sebagai nota baru aktif agar aman & tidak menimpa tanpa sengaja
+            appState.bills.unshift(importedBill);
+            appState.activeBillId = importedBill.id;
+          } else {
+            const duplicate = appState.bills.find(b => b.title === importedBill.title && b.items.length === importedBill.items.length && b.members.length === importedBill.members.length);
+            if (duplicate) {
+              appState.activeBillId = duplicate.id;
+            } else {
+              appState.bills.unshift(importedBill);
+              appState.activeBillId = importedBill.id;
+            }
+          }
+          newItemDraftAssignees = [];
+          saveState();
+          showToast(`Nota "${importedBill.title}" berhasil dimuat!`);
+          return true;
+        }
+      } catch (err) {
+        console.error('Gagal mendekode payload share:', err);
+      }
+      return false;
+    }
+
     function getActiveBill() {
       let bill = appState.bills.find(b => b.id === appState.activeBillId);
       if (!bill) {
@@ -796,32 +901,9 @@
         encodedPayload = params.get('data') || params.get('d');
       }
 
-      if (encodedPayload && typeof LZString !== 'undefined') {
-        try {
-          const decompressed = LZString.decompressFromEncodedURIComponent(encodedPayload);
-          if (decompressed) {
-            const parsedShare = JSON.parse(decompressed);
-            const importedBill = Array.isArray(parsedShare)
-              ? parseCompactArrayBill(parsedShare)
-              : parseLegacyObjectBill(parsedShare);
-
-            if (importedBill && importedBill.members && importedBill.items) {
-              const duplicate = appState.bills.find(b => b.title === importedBill.title && b.items.length === importedBill.items.length && b.members.length === importedBill.members.length);
-              if (duplicate) {
-                appState.activeBillId = duplicate.id;
-              } else {
-                appState.bills.unshift(importedBill);
-                appState.activeBillId = importedBill.id;
-              }
-              saveState();
-              window.history.replaceState({}, document.title, window.location.pathname);
-              showToast(`Nota "${importedBill.title}" berhasil dimuat!`);
-              return;
-            }
-          }
-        } catch (err) {
-          console.error('Gagal membaca #data= dari URL:', err);
-        }
+      if (encodedPayload && importBillFromEncodedString(encodedPayload, false)) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        return;
       }
 
       if (appState.bills.length === 0) {
@@ -929,12 +1011,68 @@
         renderBillsHistory();
       } else if (id === 'orderRecapModal') {
         renderOrderRecapPreview();
+      } else if (id === 'importLinkModal') {
+        const ta = document.getElementById('importLinkTextarea');
+        if (ta) {
+          ta.value = '';
+          setTimeout(() => ta.focus(), 60);
+        }
       }
       document.getElementById(id).classList.remove('hidden');
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
+    }
+
+    // ================= IMPOR LINK SHARE / KODE #data= =================
+    async function pasteFromClipboardToImport() {
+      const ta = document.getElementById('importLinkTextarea');
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        showToast('Tempel manual dengan tekan-tahan di kotak teks');
+        if (ta) ta.focus();
+        return;
+      }
+      try {
+        const clipText = await navigator.clipboard.readText();
+        if (clipText) {
+          ta.value = clipText;
+          showToast('Teks dari clipboard ditempel');
+        } else {
+          showToast('Clipboard kosong');
+        }
+      } catch (err) {
+        showToast('Izin clipboard ditolak browser, tempel manual di kotak');
+        if (ta) ta.focus();
+      }
+    }
+
+    function processManualShareImport() {
+      const ta = document.getElementById('importLinkTextarea');
+      const rawText = ta ? ta.value : '';
+      if (!rawText.trim()) {
+        showToast('Tempel link atau kode #data= terlebih dahulu');
+        return;
+      }
+
+      if (typeof LZString === 'undefined') {
+        showToast('File lz-string.min.js belum termuat');
+        return;
+      }
+
+      const payload = extractPayloadFromInput(rawText);
+      if (!payload) {
+        showToast('Link atau kode #data= tidak ditemukan');
+        return;
+      }
+
+      const success = importBillFromEncodedString(payload, true);
+      if (success) {
+        closeModal('importLinkModal');
+        renderAll();
+      } else {
+        showToast('Kode nota tidak valid atau rusak');
+      }
     }
 
     // ================= REKAPAN ORDER RESTO & SIAPA PESAN APA =================
@@ -957,7 +1095,7 @@
           map.set(key, {
             displayName: cleanName,
             totalQty: 0,
-            entries: [] // daftar baris { qty, assignees }
+            entries: []
           });
         }
         const entry = map.get(key);
@@ -980,14 +1118,12 @@
 
       const lines = [];
       if (mode === 'resto') {
-        // 1. Format ringkas untuk order ke restoran (gabung item kembar, tanpa harga/nama orang)
         lines.push(`*ORDER: ${data.title.toUpperCase()}*`);
         data.items.forEach(item => {
           lines.push(`• ${item.totalQty}x ${item.displayName}`);
         });
         lines.push(`Total: ${data.totalPortions} item`);
       } else {
-        // 2. Format pembagian menu (menampilkan siapa saja pemesan tiap menu saat makanan datang)
         lines.push(`*PEMBAGIAN MENU: ${data.title.toUpperCase()}*`);
         data.items.forEach(item => {
           if (item.entries.length === 1) {
@@ -997,7 +1133,6 @@
               : 'Belum dipilih';
             lines.push(`• ${item.totalQty}x ${item.displayName} → ${who}`);
           } else {
-            // Jika menu sama diinput beberapa baris terpisah dengan pemesan berbeda
             lines.push(`• ${item.totalQty}x ${item.displayName}:`);
             item.entries.forEach(sub => {
               const who = sub.assignees.length > 0
@@ -1247,7 +1382,6 @@
       renderAll();
     }
 
-    // Draft Pemesan Opsional di Form Input Item
     function toggleNewItemDraftAssigneeByIdx(memberIdx) {
       const bill = getActiveBill();
       const memberName = bill.members[memberIdx];
