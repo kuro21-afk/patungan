@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.2 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.3 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -45,8 +45,8 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.2) siap dipakai!</span>
-    <button onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
+    <span>Versi baru Patungan (v11.3) siap dipakai!</span>
+    <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
   <!-- Top Header -->
@@ -59,7 +59,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.2</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.3</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -67,18 +67,18 @@
 
       <!-- Header Actions -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openModal('historyModal')" title="Riwayat Multi-Tagihan" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press relative">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-          <span id="historyBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center">1</span>
+        <button type="button" onclick="openModal('historyModal')" title="Riwayat Multi-Tagihan" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press relative">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span id="historyBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center pointer-events-none">1</span>
         </button>
 
-        <button onclick="openModal('rekeningModal')" title="Info Rekening & E-Wallet" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        <button type="button" onclick="openModal('rekeningModal')" title="Info Rekening & E-Wallet" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
         </button>
 
-        <button onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press">
-          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <button type="button" onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-600 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
     </div>
@@ -95,19 +95,19 @@
           <input id="billTitleInput" type="text" placeholder="Contoh: Christmas Dinner" oninput="updateBillTitle(this.value)"
             class="w-full mt-0.5 text-base font-bold bg-transparent border-b border-dashed border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none pb-1" />
         </div>
-        <button onclick="createNewBillPrompt()" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 btn-press">
+        <button type="button" onclick="createNewBillPrompt()" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 btn-press">
           + Nota Baru
         </button>
       </div>
 
       <!-- Quick Automation Bar -->
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="openModal('smartPasteModal')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 text-xs font-semibold btn-press">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <button type="button" onclick="openModal('smartPasteModal')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 text-xs font-semibold btn-press">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
           <span>Smart Paste Teks</span>
         </button>
-        <button onclick="openModal('scanModal')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 text-xs font-semibold btn-press">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <button type="button" onclick="openModal('scanModal')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 text-xs font-semibold btn-press">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>Foto / Crop Struk</span>
         </button>
       </div>
@@ -120,15 +120,15 @@
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Anggota Patungan (<span id="memberCountLabel">0</span>)</h2>
           <p class="text-[10px] text-slate-400">Ketuk nama anggota untuk mengubahnya</p>
         </div>
-        <button onclick="openModal('groupModal')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+        <button type="button" onclick="openModal('groupModal')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
           Grup Favorit
         </button>
       </div>
 
       <div class="flex gap-2">
-        <input id="newMemberInput" type="text" placeholder="Tambah nama teman..." onkeypress="if(event.key==='Enter') addMember()"
+        <input id="newMemberInput" type="text" placeholder="Tambah nama teman..." onkeydown="if(event.key==='Enter'){event.preventDefault();addMember();}"
           class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-950 text-sm focus:outline-none" />
-        <button onclick="addMember()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm btn-press">
+        <button type="button" onclick="addMember()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm btn-press">
           Tambah
         </button>
       </div>
@@ -140,7 +140,7 @@
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Daftar Item (<span id="itemCountLabel">0</span>)</h2>
-        <button onclick="openModal('bulkItemModal')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+        <button type="button" onclick="openModal('bulkItemModal')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
           + Banyak Sekaligus
         </button>
       </div>
@@ -151,10 +151,10 @@
           class="col-span-6 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <input id="itemQtyInput" type="number" value="1" min="1" placeholder="Qty"
           class="col-span-2 px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="itemPriceInput" type="number" placeholder="Harga satuan" onkeypress="if(event.key==='Enter') addItem()"
+        <input id="itemPriceInput" type="number" placeholder="Harga satuan" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem();}"
           class="col-span-4 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
-      <button onclick="addItem()" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold tracking-wide btn-press">
+      <button type="button" onclick="addItem()" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold tracking-wide btn-press">
         + Tambah Item ke Daftar
       </button>
 
@@ -205,14 +205,14 @@
       <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Siapa yang bayar / talangin duluan?</span>
-          <button onclick="autoSyncTalangan()" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 btn-press">
+          <button type="button" onclick="autoSyncTalangan()" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 btn-press">
             Samakan Total Nota
           </button>
         </div>
         <div id="talanganContainer" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
         <div id="talanganWarning" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2">
           <span id="talanganWarningText"></span>
-          <button onclick="autoSyncTalangan()" class="underline font-bold shrink-0">Perbaiki</button>
+          <button type="button" onclick="autoSyncTalangan()" class="underline font-bold shrink-0">Perbaiki</button>
         </div>
       </div>
     </section>
@@ -222,8 +222,8 @@
       <div class="flex items-center justify-between">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">4. Ringkasan Patungan</h2>
         <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-[11px] font-semibold">
-          <button id="tabDetailBtn" onclick="setSummaryTab('detail')" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm">Rincian</button>
-          <button id="tabTransferBtn" onclick="setSummaryTab('transfer')" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400">Transfer</button>
+          <button type="button" id="tabDetailBtn" onclick="setSummaryTab('detail')" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm">Rincian</button>
+          <button type="button" id="tabTransferBtn" onclick="setSummaryTab('transfer')" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400">Transfer</button>
         </div>
       </div>
 
@@ -247,18 +247,18 @@
 
       <!-- Action Buttons: Copy WA, Export PNG, Share Link (#data=) -->
       <div class="grid grid-cols-3 gap-2 pt-2">
-        <button onclick="copyWhatsAppText()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm btn-press">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+        <button type="button" onclick="copyWhatsAppText()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
           <span>Salin Teks WA</span>
         </button>
 
-        <button onclick="exportReceiptImage()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm btn-press">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <button type="button" onclick="exportReceiptImage()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <span>Simpan Struk PNG</span>
         </button>
 
-        <button onclick="copyShareLink()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white font-semibold text-xs shadow-sm btn-press">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        <button type="button" onclick="copyShareLink()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
           <span>Link Share</span>
         </button>
       </div>
@@ -270,7 +270,7 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Info Rekening & E-Wallet</h3>
-        <button onclick="closeModal('rekeningModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('rekeningModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Otomatis dilampirkan di bagian bawah teks tagihan WhatsApp dan gambar struk PNG.</p>
       <div class="space-y-2.5">
@@ -282,7 +282,7 @@
           <span>Sertakan info rekening saat bagikan tagihan</span>
         </label>
       </div>
-      <button onclick="saveRekening()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan Rekening</button>
+      <button type="button" onclick="saveRekening()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan Rekening</button>
     </div>
   </div>
 
@@ -291,11 +291,11 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Grup Teman Favorit</h3>
-        <button onclick="closeModal('groupModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('groupModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <div class="flex gap-2">
         <input id="groupNameInput" type="text" placeholder="Nama grup (cth: Tim Badminton)" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
-        <button onclick="saveCurrentMembersAsGroup()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold btn-press">Simpan Anggota</button>
+        <button type="button" onclick="saveCurrentMembersAsGroup()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold btn-press">Simpan Anggota</button>
       </div>
       <div id="savedGroupsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
     </div>
@@ -306,11 +306,11 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Tambah Banyak Item</h3>
-        <button onclick="closeModal('bulkItemModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('bulkItemModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Ketik 1 item per baris. Format: <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded">Nama Item 25000</code> atau <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded">2x Es Teh 5000</code></p>
       <textarea id="bulkItemTextarea" rows="5" placeholder="Mie Gacoan Lv 2 11000&#10;2x Udang Keju 10000&#10;Es Genderuwo 10000" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none"></textarea>
-      <button onclick="processBulkItems()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm btn-press">Masukkan Semua Item</button>
+      <button type="button" onclick="processBulkItems()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm btn-press">Masukkan Semua Item</button>
     </div>
   </div>
 
@@ -319,11 +319,11 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Smart Paste Struk / GoFood / Grab</h3>
-        <button onclick="closeModal('smartPasteModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('smartPasteModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Tempel teks salinan rincian pesanan dari GoFood, GrabFood, ShopeeFood, atau hasil salin teks foto struk (Google Lens).</p>
       <textarea id="smartPasteTextarea" rows="6" placeholder="Tempel teks struk di sini...&#10;Contoh:&#10;2x Ayam Geprek Rp 36.000&#10;Es Teh Manis 8.000&#10;Biaya pengiriman 12.000&#10;Diskon promo -15.000" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none"></textarea>
-      <button onclick="runSmartPaste()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm btn-press">Ekstrak Otomatis ke Nota</button>
+      <button type="button" onclick="runSmartPaste()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm btn-press">Ekstrak Otomatis ke Nota</button>
     </div>
   </div>
 
@@ -332,13 +332,13 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Foto Struk Referensi (Offline)</h3>
-        <button onclick="closeModal('scanModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('scanModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Unggah foto struk untuk ditampilkan di atas layar saat menyalin angka agar tidak perlu bolak-balik galeri.</p>
       <input id="receiptImageInput" type="file" accept="image/*" onchange="previewReceiptPhoto(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700" />
       <div id="receiptPreviewWrapper" class="hidden space-y-2">
         <img id="receiptPreviewImg" class="w-full max-h-64 object-contain rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950" />
-        <button onclick="pinReceiptOverlay()" class="w-full py-2 rounded-xl bg-amber-600 text-white font-bold text-xs btn-press">Sematkan di Atas Layar</button>
+        <button type="button" onclick="pinReceiptOverlay()" class="w-full py-2 rounded-xl bg-amber-600 text-white font-bold text-xs btn-press">Sematkan di Atas Layar</button>
       </div>
     </div>
   </div>
@@ -347,7 +347,7 @@
   <div id="pinnedReceiptBar" class="hidden fixed bottom-3 inset-x-3 z-40 max-w-lg mx-auto bg-white dark:bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl p-2.5 animate-pop">
     <div class="flex items-center justify-between mb-1.5 px-1">
       <span class="text-xs font-bold text-amber-600 dark:text-amber-400">Struk Referensi (Scroll/Zoom untuk baca)</span>
-      <button onclick="closePinnedReceipt()" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Tutup</button>
+      <button type="button" onclick="closePinnedReceipt()" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Tutup</button>
     </div>
     <div class="max-h-44 overflow-auto rounded-xl bg-slate-100 dark:bg-slate-950">
       <img id="pinnedReceiptImg" class="w-full object-contain" />
@@ -359,13 +359,13 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Riwayat Multi-Tagihan & Data</h3>
-        <button onclick="closeModal('historyModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('historyModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="createNewBillPrompt(); closeModal('historyModal')" class="py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs btn-press">
+        <button type="button" onclick="createNewBillPrompt(); closeModal('historyModal')" class="py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs btn-press">
           + Nota Baru
         </button>
-        <button onclick="exportBackupJson()" class="py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs btn-press">
+        <button type="button" onclick="exportBackupJson()" class="py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs btn-press">
           Ekspor Backup JSON
         </button>
       </div>
@@ -378,16 +378,16 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Edit Nama Anggota</h3>
-        <button onclick="closeModal('editMemberModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('editMemberModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <div class="space-y-2">
         <label class="text-xs text-slate-500 dark:text-slate-400">Nama Baru</label>
-        <input id="editMemberNameInput" type="text" onkeypress="if(event.key==='Enter') saveEditedMember()"
+        <input id="editMemberNameInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedMember();}"
           class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="closeModal('editMemberModal')" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm btn-press">Batal</button>
-        <button onclick="saveEditedMember()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan</button>
+        <button type="button" onclick="closeModal('editMemberModal')" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm btn-press">Batal</button>
+        <button type="button" onclick="saveEditedMember()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan</button>
       </div>
     </div>
   </div>
@@ -397,7 +397,7 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Edit Menu / Item</h3>
-        <button onclick="closeModal('editItemModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <button type="button" onclick="closeModal('editItemModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <div class="space-y-3">
         <div>
@@ -413,14 +413,14 @@
           </div>
           <div>
             <label class="text-xs text-slate-500 dark:text-slate-400">Harga Satuan (Rp)</label>
-            <input id="editItemPriceInput" type="number" min="0" onkeypress="if(event.key==='Enter') saveEditedItem()"
+            <input id="editItemPriceInput" type="number" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedItem();}"
               class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="closeModal('editItemModal')" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm btn-press">Batal</button>
-        <button onclick="saveEditedItem()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan Perubahan</button>
+        <button type="button" onclick="closeModal('editItemModal')" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm btn-press">Batal</button>
+        <button type="button" onclick="saveEditedItem()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan Perubahan</button>
       </div>
     </div>
   </div>
@@ -448,7 +448,7 @@
     let rekeningInfo = { bank: '', number: '', name: '', include: true };
     let summaryTab = 'detail';
     let waitingWorker = null;
-    let editingMemberOldName = null;
+    let editingMemberIndex = null;
     let editingItemId = null;
 
     function createDefaultBill(title = 'Patungan Baru') {
@@ -496,7 +496,7 @@
           name,
           price,
           qty,
-          assignees // simpan persis apa adanya (bisa kosong [])
+          assignees
         };
       });
 
@@ -715,6 +715,15 @@
     }
 
     // ================= HELPERS & UI =================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function formatRp(num) {
       const val = Math.round(Number(num) || 0);
       return 'Rp ' + val.toLocaleString('id-ID');
@@ -779,7 +788,6 @@
       let unassignedCount = 0;
 
       bill.items.forEach(item => {
-        // Hanya hitung untuk anggota yang benar-benar dipilih (jika kosong [], tidak otomatis dibagi ke semua!)
         const assigned = Array.isArray(item.assignees)
           ? item.assignees.filter(m => bill.members.includes(m))
           : [];
@@ -815,7 +823,6 @@
         memberNetBalance[m] = paid - totalOwed;
       });
 
-      // Settlement Optimization
       const debtors = [];
       const creditors = [];
       Object.entries(memberNetBalance).forEach(([name, bal]) => {
@@ -862,7 +869,7 @@
       };
     }
 
-    // ================= BILL, MEMBER & ITEM ACTIONS (WITH EDIT) =================
+    // ================= BILL, MEMBER & ITEM ACTIONS (INDEX-SAFE) =================
     function updateBillTitle(val) {
       const bill = getActiveBill();
       bill.title = val || 'Patungan Tanpa Judul';
@@ -881,63 +888,66 @@
       }
       bill.members.push(name);
       bill.paidBy[name] = 0;
-      // Anggota baru TIDAK otomatis dicentang ke item yang sudah ada
       input.value = '';
       saveState();
       renderAll();
     }
 
-    function openEditMemberModal(oldName) {
-      editingMemberOldName = oldName;
+    function openEditMemberModalByIdx(idx) {
+      const bill = getActiveBill();
+      if (idx < 0 || idx >= bill.members.length) return;
+      editingMemberIndex = idx;
       const input = document.getElementById('editMemberNameInput');
-      input.value = oldName;
+      input.value = bill.members[idx];
       openModal('editMemberModal');
       setTimeout(() => { input.focus(); input.select(); }, 50);
     }
 
     function saveEditedMember() {
-      if (!editingMemberOldName) return;
+      if (editingMemberIndex === null) return;
+      const bill = getActiveBill();
+      const oldName = bill.members[editingMemberIndex];
+      if (!oldName) return;
+
       const newName = document.getElementById('editMemberNameInput').value.trim();
       if (!newName) {
         showToast('Nama anggota tidak boleh kosong');
         return;
       }
-      const bill = getActiveBill();
-      if (newName !== editingMemberOldName && bill.members.includes(newName)) {
+      if (newName !== oldName && bill.members.includes(newName)) {
         showToast('Nama tersebut sudah dipakai anggota lain');
         return;
       }
 
-      // Ganti nama di daftar anggota
-      bill.members = bill.members.map(m => (m === editingMemberOldName ? newName : m));
+      bill.members[editingMemberIndex] = newName;
 
-      // Pindahkan nominal talangan ke nama baru
-      if (newName !== editingMemberOldName) {
-        bill.paidBy[newName] = Number(bill.paidBy[editingMemberOldName]) || 0;
-        delete bill.paidBy[editingMemberOldName];
+      if (newName !== oldName) {
+        bill.paidBy[newName] = Number(bill.paidBy[oldName]) || 0;
+        delete bill.paidBy[oldName];
       }
 
-      // Perbarui nama di seluruh daftar pemesan item
       bill.items.forEach(it => {
         if (Array.isArray(it.assignees)) {
-          it.assignees = it.assignees.map(a => (a === editingMemberOldName ? newName : a));
+          it.assignees = it.assignees.map(a => (a === oldName ? newName : a));
         }
       });
 
-      editingMemberOldName = null;
+      editingMemberIndex = null;
       closeModal('editMemberModal');
       saveState();
       renderAll();
       showToast(`Nama diubah menjadi "${newName}"`);
     }
 
-    function removeMember(name) {
+    function removeMemberByIdx(idx) {
       const bill = getActiveBill();
       if (bill.members.length <= 1) {
         showToast('Minimal harus ada 1 anggota');
         return;
       }
-      bill.members = bill.members.filter(m => m !== name);
+      const name = bill.members[idx];
+      if (!name) return;
+      bill.members.splice(idx, 1);
       delete bill.paidBy[name];
       bill.items.forEach(it => {
         if (Array.isArray(it.assignees)) {
@@ -969,7 +979,7 @@
         name,
         qty,
         price,
-        assignees: [] // Default pemesan MATI SEMUA saat selesai input
+        assignees: [] // Default pemesan MATI SEMUA
       });
 
       nameEl.value = '';
@@ -1030,10 +1040,11 @@
       renderAll();
     }
 
-    function toggleItemAssignee(itemId, memberName) {
+    function toggleItemAssigneeByIdx(itemId, memberIdx) {
       const bill = getActiveBill();
       const item = bill.items.find(it => it.id === itemId);
-      if (!item) return;
+      const memberName = bill.members[memberIdx];
+      if (!item || !memberName) return;
       if (!Array.isArray(item.assignees)) item.assignees = [];
 
       if (item.assignees.includes(memberName)) {
@@ -1051,7 +1062,6 @@
       if (!item) return;
       if (!Array.isArray(item.assignees)) item.assignees = [];
 
-      // Jika semua sudah nyala -> matikan semua; jika belum semua -> nyalakan semua
       if (item.assignees.length === bill.members.length) {
         item.assignees = [];
       } else {
@@ -1072,8 +1082,10 @@
       renderSummaryAndTalangan();
     }
 
-    function updatePaidBy(member, val) {
+    function updatePaidByIdx(memberIdx, val) {
       const bill = getActiveBill();
+      const member = bill.members[memberIdx];
+      if (!member) return;
       bill.paidBy[member] = Math.max(0, parseFloat(val) || 0);
       saveState();
       renderSummaryAndTalangan();
@@ -1130,7 +1142,6 @@
       bill.members = [...grp.members];
       bill.paidBy = {};
       bill.members.forEach(m => bill.paidBy[m] = 0);
-      // Reset assignees ke kosong agar tidak salah tagih ke anggota grup baru
       bill.items.forEach(it => it.assignees = []);
       saveState();
       renderAll();
@@ -1153,12 +1164,12 @@
       container.innerHTML = savedGroups.map(g => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
           <div>
-            <p class="text-xs font-bold">${g.name}</p>
-            <p class="text-[11px] text-slate-500">${g.members.join(', ')}</p>
+            <p class="text-xs font-bold">${escapeHtml(g.name)}</p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(g.members.join(', '))}</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="loadGroupToBill('${g.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Pakai</button>
-            <button onclick="deleteGroup('${g.id}')" class="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 text-[11px] font-bold">&times;</button>
+            <button type="button" onclick="loadGroupToBill('${g.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Pakai</button>
+            <button type="button" onclick="deleteGroup('${g.id}')" class="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 text-[11px] font-bold">&times;</button>
           </div>
         </div>
       `).join('');
@@ -1323,12 +1334,12 @@
           <div class="p-3 rounded-xl border ${isActive ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50'} flex items-center justify-between gap-2">
             <div onclick="switchBill('${b.id}')" class="cursor-pointer flex-1 min-w-0">
               <div class="flex items-center gap-1.5">
-                <p class="text-xs font-bold truncate">${b.title}</p>
+                <p class="text-xs font-bold truncate">${escapeHtml(b.title)}</p>
                 ${isActive ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">Aktif</span>' : ''}
               </div>
               <p class="text-[11px] text-slate-500 mt-0.5">${b.members.length} orang • ${b.items.length} item • ${dateStr}</p>
             </div>
-            <button onclick="deleteBill('${b.id}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950 text-xs font-bold">Hapus</button>
+            <button type="button" onclick="deleteBill('${b.id}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950 text-xs font-bold">Hapus</button>
           </div>
         `;
       }).join('');
@@ -1530,10 +1541,6 @@
       renderSummaryAndTalangan();
     }
 
-    function escapeAttr(str) {
-      return String(str).replace(/\/g, '\\').replace(/'/g, "\'");
-    }
-
     function renderAll() {
       const bill = getActiveBill();
       document.getElementById('billTitleInput').value = bill.title;
@@ -1547,22 +1554,19 @@
       document.getElementById('discountInput').value = bill.discount || '';
       document.getElementById('roundStepSelect').value = String(bill.roundStep || 0);
 
-      // Render Members (klik nama untuk edit, klik x untuk hapus)
+      // Render Members using safe numeric indices
       const membersEl = document.getElementById('membersList');
-      membersEl.innerHTML = bill.members.map(m => {
-        const safeM = escapeAttr(m);
-        return `
-          <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold animate-pop">
-            <button onclick="openEditMemberModal('${safeM}')" title="Edit nama anggota" class="hover:underline flex items-center gap-1">
-              <span>${m}</span>
-              <svg class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-            </button>
-            <button onclick="removeMember('${safeM}')" title="Hapus anggota" class="text-emerald-600 hover:text-rose-500 font-bold leading-none pl-1">&times;</button>
-          </span>
-        `;
-      }).join('');
+      membersEl.innerHTML = bill.members.map((m, idx) => `
+        <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold animate-pop">
+          <button type="button" onclick="openEditMemberModalByIdx(${idx})" title="Edit nama anggota" class="hover:underline flex items-center gap-1">
+            <span>${escapeHtml(m)}</span>
+            <svg class="w-3 h-3 opacity-60 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          </button>
+          <button type="button" onclick="removeMemberByIdx(${idx})" title="Hapus anggota" class="text-emerald-600 hover:text-rose-500 font-bold leading-none pl-1">&times;</button>
+        </span>
+      `).join('');
 
-      // Render Items (klik tombol Edit untuk ubah nama, qty, harga)
+      // Render Items
       const itemsEl = document.getElementById('itemsContainer');
       if (bill.items.length === 0) {
         itemsEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada item pesanan. Tambahkan di atas atau gunakan Smart Paste.</p>';
@@ -1576,31 +1580,30 @@
               <div class="flex items-start justify-between gap-2">
                 <div onclick="openEditItemModal('${it.id}')" class="cursor-pointer group flex-1 min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <p class="text-sm font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">${it.name}</p>
+                    <p class="text-sm font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">${escapeHtml(it.name)}</p>
                     <span class="text-xs font-normal text-slate-500 shrink-0">(${it.qty}x @ ${formatRp(it.price)})</span>
                   </div>
                   <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${formatRp(totalLine)}</p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="openEditItemModal('${it.id}')" title="Edit menu, qty & harga" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[10px] font-semibold">
+                  <button type="button" onclick="openEditItemModal('${it.id}')" title="Edit menu, qty & harga" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[10px] font-semibold">
                     Edit
                   </button>
-                  <button onclick="toggleAllForItem('${it.id}')" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 text-[10px] font-semibold">
+                  <button type="button" onclick="toggleAllForItem('${it.id}')" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 text-[10px] font-semibold">
                     ${allSelected ? 'Reset' : 'Semua'}
                   </button>
-                  <button onclick="removeItem('${it.id}')" title="Hapus item" class="text-rose-500 hover:text-rose-600 text-sm font-bold px-1">&times;</button>
+                  <button type="button" onclick="removeItem('${it.id}')" title="Hapus item" class="text-rose-500 hover:text-rose-600 text-sm font-bold px-1">&times;</button>
                 </div>
               </div>
               <div class="flex flex-wrap gap-1">
-                ${bill.members.map(m => {
+                ${bill.members.map((m, mIdx) => {
                   const active = assigned.includes(m);
-                  const safeM = escapeAttr(m);
                   return `
-                    <button onclick="toggleItemAssignee('${it.id}', '${safeM}')"
+                    <button type="button" onclick="toggleItemAssigneeByIdx('${it.id}', ${mIdx})"
                       class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active
                         ? 'bg-emerald-600 text-white shadow-2xs'
                         : 'bg-slate-200/70 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">
-                      ${m}
+                      ${escapeHtml(m)}
                     </button>
                   `;
                 }).join('')}
@@ -1618,19 +1621,16 @@
       const bill = getActiveBill();
       const calc = calculateBill();
 
-      // Talangan Inputs
+      // Talangan Inputs using safe numeric indices
       const talanganEl = document.getElementById('talanganContainer');
-      talanganEl.innerHTML = bill.members.map(m => {
-        const safeM = escapeAttr(m);
-        return `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium truncate">${m}</span>
-            <input type="number" value="${bill.paidBy[m] || ''}" placeholder="0"
-              oninput="updatePaidBy('${safeM}', this.value)"
-              class="w-36 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-right text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-        `;
-      }).join('');
+      talanganEl.innerHTML = bill.members.map((m, idx) => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium truncate">${escapeHtml(m)}</span>
+          <input type="number" value="${bill.paidBy[m] || ''}" placeholder="0"
+            oninput="updatePaidByIdx(${idx}, this.value)"
+            class="w-36 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-right text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      `).join('');
 
       // Talangan Diff Check
       const diff = Math.round(calc.totalPaid - calc.grandTotal);
@@ -1667,13 +1667,13 @@
           return `
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-bold">${m}</span>
+                <span class="text-sm font-bold">${escapeHtml(m)}</span>
                 <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">${formatRp(total)}</span>
               </div>
               <div class="mt-1 space-y-0.5">
                 ${items.length === 0
                   ? '<p class="text-[11px] text-slate-400">Tidak ada item</p>'
-                  : items.map(it => `<p class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between"><span>• ${it.name}${it.splitCount > 1 ? ` (bagi ${it.splitCount})` : ''}</span><span>${formatRp(it.share)}</span></p>`).join('')
+                  : items.map(it => `<p class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between"><span>• ${escapeHtml(it.name)}${it.splitCount > 1 ? ` (bagi ${it.splitCount})` : ''}</span><span>${formatRp(it.share)}</span></p>`).join('')
                 }
               </div>
             </div>
@@ -1686,9 +1686,9 @@
           summaryEl.innerHTML = calc.transfers.map(t => `
             <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
               <div class="text-xs">
-                <span class="font-bold">${t.from}</span>
+                <span class="font-bold">${escapeHtml(t.from)}</span>
                 <span class="text-slate-400 mx-1.5">transfer ke</span>
-                <span class="font-bold text-emerald-700 dark:text-emerald-300">${t.to}</span>
+                <span class="font-bold text-emerald-700 dark:text-emerald-300">${escapeHtml(t.to)}</span>
               </div>
               <span class="text-sm font-black text-emerald-700 dark:text-emerald-300">${formatRp(t.amount)}</span>
             </div>
