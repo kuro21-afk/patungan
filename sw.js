@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patungan-v10.2';
+const CACHE_NAME = 'patungan-v10.3';
 const ASSETS = [
   './index.html',
   './tailwind.js',
