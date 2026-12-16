@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.1 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.2 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -45,7 +45,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.1) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.2) siap dipakai!</span>
     <button onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -59,7 +59,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.2</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -100,7 +100,7 @@
         </button>
       </div>
 
-      <!-- Quick Automation Bar (Fase 3: Smart Paste & Scan Struk) -->
+      <!-- Quick Automation Bar -->
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button onclick="openModal('smartPasteModal')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 text-xs font-semibold btn-press">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
@@ -113,10 +113,13 @@
       </div>
     </section>
 
-    <!-- Peserta & Grup Favorit (Fase 1) -->
+    <!-- Peserta & Grup Favorit -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Anggota Patungan (<span id="memberCountLabel">0</span>)</h2>
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Anggota Patungan (<span id="memberCountLabel">0</span>)</h2>
+          <p class="text-[10px] text-slate-400">Ketuk nama anggota untuk mengubahnya</p>
+        </div>
         <button onclick="openModal('groupModal')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
           Grup Favorit
         </button>
@@ -130,7 +133,7 @@
         </button>
       </div>
 
-      <div id="membersList" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
+      <div id="membersList" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto"></div>
     </section>
 
     <!-- Daftar Item Pesanan -->
@@ -236,10 +239,13 @@
         </div>
       </div>
 
+      <!-- Warning item belum punya pemesan -->
+      <div id="unassignedWarning" class="hidden text-[11px] px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"></div>
+
       <!-- Summary Content -->
       <div id="summaryContent" class="space-y-2"></div>
 
-      <!-- Action Buttons: Copy WA, Export PNG (Fase 2), Share Link (#data=) -->
+      <!-- Action Buttons: Copy WA, Export PNG, Share Link (#data=) -->
       <div class="grid grid-cols-3 gap-2 pt-2">
         <button onclick="copyWhatsAppText()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm btn-press">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
@@ -367,6 +373,58 @@
     </div>
   </div>
 
+  <!-- MODAL 7: Edit Nama Anggota -->
+  <div id="editMemberModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Edit Nama Anggota</h3>
+        <button onclick="closeModal('editMemberModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs text-slate-500 dark:text-slate-400">Nama Baru</label>
+        <input id="editMemberNameInput" type="text" onkeypress="if(event.key==='Enter') saveEditedMember()"
+          class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('editMemberModal')" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm btn-press">Batal</button>
+        <button onclick="saveEditedMember()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: Edit Item Menu (Nama, Qty, Harga) -->
+  <div id="editItemModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Edit Menu / Item</h3>
+        <button onclick="closeModal('editItemModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-500 dark:text-slate-400">Nama Menu / Barang</label>
+          <input id="editItemNameInput" type="text"
+            class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-slate-500 dark:text-slate-400">Qty (Jumlah)</label>
+            <input id="editItemQtyInput" type="number" min="1"
+              class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 dark:text-slate-400">Harga Satuan (Rp)</label>
+            <input id="editItemPriceInput" type="number" min="0" onkeypress="if(event.key==='Enter') saveEditedItem()"
+              class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('editItemModal')" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm btn-press">Batal</button>
+        <button onclick="saveEditedItem()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-bold shadow-xl animate-toast whitespace-nowrap"></div>
 
@@ -390,6 +448,8 @@
     let rekeningInfo = { bank: '', number: '', name: '', include: true };
     let summaryTab = 'detail';
     let waitingWorker = null;
+    let editingMemberOldName = null;
+    let editingItemId = null;
 
     function createDefaultBill(title = 'Patungan Baru') {
       return {
@@ -408,7 +468,6 @@
       };
     }
 
-    // Parse compact array format: [2, title, date, [[name, paid, color], ...], [[itemName, price, qty, [memberIdx...]], ...], [taxMode, taxVal, srvMode, srvVal, delivMode, delivVal, discMode, discVal, totalTaxAmt, totalSrvAmt, totalDelivAmt, roundStep]]
     function parseCompactArrayBill(arr, titleSuffix = '') {
       if (!Array.isArray(arr) || arr.length < 5) return null;
       const title = (arr[1] || 'Nota Impor') + titleSuffix;
@@ -437,20 +496,17 @@
           name,
           price,
           qty,
-          assignees: assignees.length > 0 ? assignees : [...members]
+          assignees // simpan persis apa adanya (bisa kosong [])
         };
       });
 
       const subtotal = items.reduce((s, it) => s + (it.price * it.qty), 0);
 
-      // Extract tax, service, delivery, discount from extras array
-      // Format: [taxMode, taxVal, srvMode, srvVal, delivMode, delivVal, discMode, discVal, totalTaxAmt, totalSrvAmt, totalDelivAmt, roundStep]
       let taxPercent = Number(extras[1]) || 0;
       let servicePercent = Number(extras[3]) || 0;
       let deliveryFee = Number(extras[5]) || 0;
       let discount = Number(extras[7]) || 0;
 
-      // Jika pajak disimpan sebagai nominal total (extras[8] > 0 sementara extras[1] == 0)
       if (taxPercent === 0 && (Number(extras[8]) || 0) > 0 && subtotal > 0) {
         taxPercent = Number(((Number(extras[8]) / subtotal) * 100).toFixed(4));
       }
@@ -498,10 +554,10 @@
       }
 
       const items = Array.isArray(obj.items) ? obj.items.map((it, idx) => {
-        let assignees = [...members];
-        if (Array.isArray(it.assignees) && it.assignees.length > 0) {
+        let assignees = [];
+        if (Array.isArray(it.assignees)) {
           assignees = it.assignees.map(a => typeof a === 'number' ? members[a] : a).filter(Boolean);
-        } else if (Array.isArray(it.sharedBy) && it.sharedBy.length > 0) {
+        } else if (Array.isArray(it.sharedBy)) {
           assignees = it.sharedBy.map(a => typeof a === 'number' ? members[a] : a).filter(Boolean);
         }
         return {
@@ -509,7 +565,7 @@
           name: it.name || 'Item',
           price: Number(it.price) || 0,
           qty: Math.max(1, Number(it.qty) || 1),
-          assignees: assignees.length > 0 ? assignees : [...members]
+          assignees
         };
       }) : [];
 
@@ -533,7 +589,7 @@
       const calc = calculateBill();
       const membersArr = bill.members.map((m, idx) => [m, Number(bill.paidBy[m]) || 0, idx % 8]);
       const itemsArr = bill.items.map(it => {
-        const assigned = (it.assignees && it.assignees.length > 0) ? it.assignees : bill.members;
+        const assigned = Array.isArray(it.assignees) ? it.assignees : [];
         const idxArr = assigned.map(name => bill.members.indexOf(name)).filter(i => i >= 0);
         return [it.name, Number(it.price) || 0, Number(it.qty) || 1, idxArr];
       });
@@ -572,13 +628,11 @@
     }
 
     function loadState() {
-      // 1. Theme
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
       }
 
-      // 2. Rekening & Groups
       try {
         const r = JSON.parse(localStorage.getItem(REK_KEY));
         if (r) rekeningInfo = r;
@@ -588,7 +642,6 @@
         if (Array.isArray(g)) savedGroups = g;
       } catch (e) {}
 
-      // 3. Load existing v11 bills
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -599,7 +652,6 @@
         }
       } catch (e) {}
 
-      // 4. Auto-migrate legacy localStorage ('patungan_split_bill_v1') if v11 is empty
       if (appState.bills.length === 0) {
         try {
           const legacyRaw = localStorage.getItem(LEGACY_KEY);
@@ -618,7 +670,6 @@
         }
       }
 
-      // 5. Check URL Hash (#data=...) OR Query (?d=...)
       let encodedPayload = null;
       if (window.location.hash && window.location.hash.includes('data=')) {
         const hashMatch = window.location.hash.match(/data=([^&]+)/);
@@ -638,7 +689,6 @@
               : parseLegacyObjectBill(parsedShare);
 
             if (importedBill && importedBill.members && importedBill.items) {
-              // Hindari duplikasi jika nota dengan judul & jumlah item sama persis baru saja diimpor
               const duplicate = appState.bills.find(b => b.title === importedBill.title && b.items.length === importedBill.items.length && b.members.length === importedBill.members.length);
               if (duplicate) {
                 appState.activeBillId = duplicate.id;
@@ -657,7 +707,6 @@
         }
       }
 
-      // 6. Fallback initial bill if still empty
       if (appState.bills.length === 0) {
         const initBill = createDefaultBill('Makan Bareng');
         appState = { activeBillId: initBill.id, bills: [initBill] };
@@ -726,13 +775,22 @@
         memberItems[m] = [];
       });
 
+      let assignedSubtotal = 0;
+      let unassignedCount = 0;
+
       bill.items.forEach(item => {
-        const assigned = (item.assignees && item.assignees.length > 0)
+        // Hanya hitung untuk anggota yang benar-benar dipilih (jika kosong [], tidak otomatis dibagi ke semua!)
+        const assigned = Array.isArray(item.assignees)
           ? item.assignees.filter(m => bill.members.includes(m))
-          : [...bill.members];
-        if (assigned.length === 0) return;
+          : [];
+
+        if (assigned.length === 0) {
+          unassignedCount++;
+          return;
+        }
 
         const itemTotal = item.price * item.qty;
+        assignedSubtotal += itemTotal;
         const share = itemTotal / assigned.length;
         assigned.forEach(m => {
           memberSubtotals[m] += share;
@@ -748,8 +806,8 @@
       const memberTotals = {};
       const memberNetBalance = {};
       bill.members.forEach(m => {
-        const ratio = subtotal > 0 ? (memberSubtotals[m] / subtotal) : (1 / Math.max(1, bill.members.length));
-        const extraShare = subtotal > 0 ? (netExtra * ratio) : 0;
+        const ratio = assignedSubtotal > 0 ? (memberSubtotals[m] / assignedSubtotal) : 0;
+        const extraShare = assignedSubtotal > 0 ? (netExtra * ratio) : 0;
         const rawOwed = Math.max(0, memberSubtotals[m] + extraShare);
         const totalOwed = applyRounding(rawOwed, bill.roundStep);
         const paid = Number(bill.paidBy[m]) || 0;
@@ -787,6 +845,8 @@
 
       return {
         subtotal,
+        assignedSubtotal,
+        unassignedCount,
         taxAmount,
         serviceAmount,
         deliveryAmount,
@@ -802,7 +862,7 @@
       };
     }
 
-    // ================= BILL & MEMBER ACTIONS =================
+    // ================= BILL, MEMBER & ITEM ACTIONS (WITH EDIT) =================
     function updateBillTitle(val) {
       const bill = getActiveBill();
       bill.title = val || 'Patungan Tanpa Judul';
@@ -821,14 +881,54 @@
       }
       bill.members.push(name);
       bill.paidBy[name] = 0;
-      bill.items.forEach(it => {
-        if (!it.assignees || it.assignees.length === bill.members.length - 1) {
-          it.assignees = [...bill.members];
-        }
-      });
+      // Anggota baru TIDAK otomatis dicentang ke item yang sudah ada
       input.value = '';
       saveState();
       renderAll();
+    }
+
+    function openEditMemberModal(oldName) {
+      editingMemberOldName = oldName;
+      const input = document.getElementById('editMemberNameInput');
+      input.value = oldName;
+      openModal('editMemberModal');
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    }
+
+    function saveEditedMember() {
+      if (!editingMemberOldName) return;
+      const newName = document.getElementById('editMemberNameInput').value.trim();
+      if (!newName) {
+        showToast('Nama anggota tidak boleh kosong');
+        return;
+      }
+      const bill = getActiveBill();
+      if (newName !== editingMemberOldName && bill.members.includes(newName)) {
+        showToast('Nama tersebut sudah dipakai anggota lain');
+        return;
+      }
+
+      // Ganti nama di daftar anggota
+      bill.members = bill.members.map(m => (m === editingMemberOldName ? newName : m));
+
+      // Pindahkan nominal talangan ke nama baru
+      if (newName !== editingMemberOldName) {
+        bill.paidBy[newName] = Number(bill.paidBy[editingMemberOldName]) || 0;
+        delete bill.paidBy[editingMemberOldName];
+      }
+
+      // Perbarui nama di seluruh daftar pemesan item
+      bill.items.forEach(it => {
+        if (Array.isArray(it.assignees)) {
+          it.assignees = it.assignees.map(a => (a === editingMemberOldName ? newName : a));
+        }
+      });
+
+      editingMemberOldName = null;
+      closeModal('editMemberModal');
+      saveState();
+      renderAll();
+      showToast(`Nama diubah menjadi "${newName}"`);
     }
 
     function removeMember(name) {
@@ -840,9 +940,8 @@
       bill.members = bill.members.filter(m => m !== name);
       delete bill.paidBy[name];
       bill.items.forEach(it => {
-        if (it.assignees) {
+        if (Array.isArray(it.assignees)) {
           it.assignees = it.assignees.filter(m => m !== name);
-          if (it.assignees.length === 0) it.assignees = [...bill.members];
         }
       });
       saveState();
@@ -870,7 +969,7 @@
         name,
         qty,
         price,
-        assignees: [...bill.members]
+        assignees: [] // Default pemesan MATI SEMUA saat selesai input
       });
 
       nameEl.value = '';
@@ -879,6 +978,49 @@
       nameEl.focus();
       saveState();
       renderAll();
+    }
+
+    function openEditItemModal(itemId) {
+      const bill = getActiveBill();
+      const item = bill.items.find(it => it.id === itemId);
+      if (!item) return;
+
+      editingItemId = itemId;
+      document.getElementById('editItemNameInput').value = item.name;
+      document.getElementById('editItemQtyInput').value = item.qty;
+      document.getElementById('editItemPriceInput').value = item.price;
+      openModal('editItemModal');
+      setTimeout(() => document.getElementById('editItemNameInput').focus(), 50);
+    }
+
+    function saveEditedItem() {
+      if (!editingItemId) return;
+      const bill = getActiveBill();
+      const item = bill.items.find(it => it.id === editingItemId);
+      if (!item) return;
+
+      const newName = document.getElementById('editItemNameInput').value.trim();
+      const newQty = Math.max(1, parseInt(document.getElementById('editItemQtyInput').value, 10) || 1);
+      const newPrice = Math.max(0, parseFloat(document.getElementById('editItemPriceInput').value) || 0);
+
+      if (!newName) {
+        showToast('Nama menu tidak boleh kosong');
+        return;
+      }
+      if (newPrice <= 0) {
+        showToast('Harga satuan harus lebih dari 0');
+        return;
+      }
+
+      item.name = newName;
+      item.qty = newQty;
+      item.price = newPrice;
+
+      editingItemId = null;
+      closeModal('editItemModal');
+      saveState();
+      renderAll();
+      showToast('Menu berhasil diperbarui');
     }
 
     function removeItem(id) {
@@ -892,13 +1034,9 @@
       const bill = getActiveBill();
       const item = bill.items.find(it => it.id === itemId);
       if (!item) return;
-      if (!item.assignees) item.assignees = [...bill.members];
+      if (!Array.isArray(item.assignees)) item.assignees = [];
 
       if (item.assignees.includes(memberName)) {
-        if (item.assignees.length === 1) {
-          showToast('Minimal 1 orang menanggung item ini');
-          return;
-        }
         item.assignees = item.assignees.filter(m => m !== memberName);
       } else {
         item.assignees.push(memberName);
@@ -907,11 +1045,18 @@
       renderAll();
     }
 
-    function selectAllForItem(itemId) {
+    function toggleAllForItem(itemId) {
       const bill = getActiveBill();
       const item = bill.items.find(it => it.id === itemId);
       if (!item) return;
-      item.assignees = [...bill.members];
+      if (!Array.isArray(item.assignees)) item.assignees = [];
+
+      // Jika semua sudah nyala -> matikan semua; jika belum semua -> nyalakan semua
+      if (item.assignees.length === bill.members.length) {
+        item.assignees = [];
+      } else {
+        item.assignees = [...bill.members];
+      }
       saveState();
       renderAll();
     }
@@ -985,7 +1130,8 @@
       bill.members = [...grp.members];
       bill.paidBy = {};
       bill.members.forEach(m => bill.paidBy[m] = 0);
-      bill.items.forEach(it => it.assignees = [...bill.members]);
+      // Reset assignees ke kosong agar tidak salah tagih ke anggota grup baru
+      bill.items.forEach(it => it.assignees = []);
       saveState();
       renderAll();
       closeModal('groupModal');
@@ -1078,7 +1224,7 @@
             name: label,
             qty,
             price: unitPrice,
-            assignees: [...bill.members]
+            assignees: [] // Default pemesan MATI SEMUA
           });
           addedCount++;
         }
@@ -1384,6 +1530,10 @@
       renderSummaryAndTalangan();
     }
 
+    function escapeAttr(str) {
+      return String(str).replace(/\/g, '\\').replace(/'/g, "\'");
+    }
+
     function renderAll() {
       const bill = getActiveBill();
       document.getElementById('billTitleInput').value = bill.title;
@@ -1397,40 +1547,56 @@
       document.getElementById('discountInput').value = bill.discount || '';
       document.getElementById('roundStepSelect').value = String(bill.roundStep || 0);
 
-      // Render Members
+      // Render Members (klik nama untuk edit, klik x untuk hapus)
       const membersEl = document.getElementById('membersList');
-      membersEl.innerHTML = bill.members.map(m => `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold animate-pop">
-          <span>${m}</span>
-          <button onclick="removeMember('${m.replace(/'/g, "\\'")}')" class="text-emerald-500 hover:text-rose-500 font-bold leading-none">&times;</button>
-        </span>
-      `).join('');
+      membersEl.innerHTML = bill.members.map(m => {
+        const safeM = escapeAttr(m);
+        return `
+          <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold animate-pop">
+            <button onclick="openEditMemberModal('${safeM}')" title="Edit nama anggota" class="hover:underline flex items-center gap-1">
+              <span>${m}</span>
+              <svg class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button onclick="removeMember('${safeM}')" title="Hapus anggota" class="text-emerald-600 hover:text-rose-500 font-bold leading-none pl-1">&times;</button>
+          </span>
+        `;
+      }).join('');
 
-      // Render Items
+      // Render Items (klik tombol Edit untuk ubah nama, qty, harga)
       const itemsEl = document.getElementById('itemsContainer');
       if (bill.items.length === 0) {
         itemsEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada item pesanan. Tambahkan di atas atau gunakan Smart Paste.</p>';
       } else {
         itemsEl.innerHTML = bill.items.map(it => {
-          const assigned = it.assignees || bill.members;
+          const assigned = Array.isArray(it.assignees) ? it.assignees : [];
+          const allSelected = assigned.length === bill.members.length && bill.members.length > 0;
           const totalLine = it.price * it.qty;
           return `
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2 animate-pop">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${assigned.length === 0 ? 'border-amber-300/80 dark:border-amber-700/70' : 'border-slate-200/70 dark:border-slate-700/70'} space-y-2 animate-pop">
               <div class="flex items-start justify-between gap-2">
-                <div>
-                  <p class="text-sm font-bold">${it.name} <span class="text-xs font-normal text-slate-500">(${it.qty}x @ ${formatRp(it.price)})</span></p>
+                <div onclick="openEditItemModal('${it.id}')" class="cursor-pointer group flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-sm font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate">${it.name}</p>
+                    <span class="text-xs font-normal text-slate-500 shrink-0">(${it.qty}x @ ${formatRp(it.price)})</span>
+                  </div>
                   <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${formatRp(totalLine)}</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <button onclick="selectAllForItem('${it.id}')" class="text-[10px] font-semibold text-slate-500 hover:text-emerald-600">Semua</button>
-                  <button onclick="removeItem('${it.id}')" class="text-rose-500 hover:text-rose-600 text-sm font-bold px-1">&times;</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="openEditItemModal('${it.id}')" title="Edit menu, qty & harga" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-[10px] font-semibold">
+                    Edit
+                  </button>
+                  <button onclick="toggleAllForItem('${it.id}')" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 text-[10px] font-semibold">
+                    ${allSelected ? 'Reset' : 'Semua'}
+                  </button>
+                  <button onclick="removeItem('${it.id}')" title="Hapus item" class="text-rose-500 hover:text-rose-600 text-sm font-bold px-1">&times;</button>
                 </div>
               </div>
               <div class="flex flex-wrap gap-1">
                 ${bill.members.map(m => {
                   const active = assigned.includes(m);
+                  const safeM = escapeAttr(m);
                   return `
-                    <button onclick="toggleItemAssignee('${it.id}', '${m.replace(/'/g, "\\'")}')"
+                    <button onclick="toggleItemAssignee('${it.id}', '${safeM}')"
                       class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active
                         ? 'bg-emerald-600 text-white shadow-2xs'
                         : 'bg-slate-200/70 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">
@@ -1454,14 +1620,17 @@
 
       // Talangan Inputs
       const talanganEl = document.getElementById('talanganContainer');
-      talanganEl.innerHTML = bill.members.map(m => `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium truncate">${m}</span>
-          <input type="number" value="${bill.paidBy[m] || ''}" placeholder="0"
-            oninput="updatePaidBy('${m.replace(/'/g, "\\'")}', this.value)"
-            class="w-36 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-right text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-      `).join('');
+      talanganEl.innerHTML = bill.members.map(m => {
+        const safeM = escapeAttr(m);
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium truncate">${m}</span>
+            <input type="number" value="${bill.paidBy[m] || ''}" placeholder="0"
+              oninput="updatePaidBy('${safeM}', this.value)"
+              class="w-36 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-right text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        `;
+      }).join('');
 
       // Talangan Diff Check
       const diff = Math.round(calc.totalPaid - calc.grandTotal);
@@ -1473,6 +1642,15 @@
           : `Talangan lebih ${formatRp(diff)} dari total nota`;
       } else {
         warnEl.classList.add('hidden');
+      }
+
+      // Unassigned items warning
+      const unWarnEl = document.getElementById('unassignedWarning');
+      if (calc.unassignedCount > 0) {
+        unWarnEl.classList.remove('hidden');
+        unWarnEl.textContent = `Ada ${calc.unassignedCount} item yang belum dipilih pemesannya (belum masuk tagihan anggota).`;
+      } else {
+        unWarnEl.classList.add('hidden');
       }
 
       // Totals Display
