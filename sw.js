@@ -1,81 +1,62 @@
-const CACHE_NAME = 'patungan-v10.3';
-const ASSETS = [
+const CACHE_NAME = 'patungan-v11.0';
+const CORE_ASSETS = [
+  './',
   './index.html',
-  './tailwind.js',
-  './lz-string.min.js',
   './manifest.json',
-  './icon-512.png'
+  './tailwind.js',
+  './lz-string.min.js'
 ];
 
-// 1. Simpan aset satu per satu (jika 1 gagal, aset lain tetap tersimpan)
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
-        ASSETS.map(async (url) => {
-          const res = await fetch(url, { cache: 'reload' });
-          if (res.ok) {
-            await cache.put(url, res);
-          }
-        })
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return Promise.allSettled(
+        CORE_ASSETS.map((url) =>
+          cache.add(url).catch((err) => console.warn('[SW] Skip caching:', url, err))
+        )
       );
     })
   );
 });
 
-// 2. Tangkap perintah update manual jika ada
-self.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'SKIP_WAITING') {
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
-// 3. Hapus cache lama & segera ambil alih halaman
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
+// Network-First dengan fallback Cache untuk kelancaran offline & update GitHub Pages
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
 
-// 4. Sajikan langsung dari Cache saat Offline tanpa menunggu jaringan
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-
-  // Navigasi halaman utama (saat ikon PWA dibuka)
-  if (e.request.mode === 'navigate') {
-    e.respondWith(
-      caches.match('./index.html', { ignoreSearch: true }).then((cachedHtml) => {
-        if (cachedHtml) {
-          // Perbarui cache di latar belakang tanpa menahan layar
-          fetch('./index.html', { cache: 'no-cache' })
-            .then((res) => {
-              if (res && res.ok) {
-                caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', res));
-              }
-            })
-            .catch(() => {});
-          return cachedHtml;
+  event.respondWith(
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
         }
-        return fetch(e.request);
+        return networkResponse;
       })
-    );
-    return;
-  }
-
-  // Aset pendukung (JS, icon, manifest)
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
-      return fetch(e.request).then((res) => {
-        if (res && res.ok && (res.type === 'basic' || res.type === 'cors')) {
-          const resClone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
-        }
-        return res;
-      });
-    })
+      .catch(() => {
+        return caches.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) return cachedResponse;
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+        });
+      })
   );
 });
