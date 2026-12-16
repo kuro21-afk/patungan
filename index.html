@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.5 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.6 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.5) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.6) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.5</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.6</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -170,11 +170,17 @@
 
     <!-- Daftar Item Pesanan -->
     <section id="itemsSection" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Daftar Item (<span id="itemCountLabel">0</span>)</h2>
-        <button type="button" onclick="openModal('bulkItemModal')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-          + Banyak Sekaligus
-        </button>
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">2. Daftar Item (<span id="itemCountLabel">0</span>)</h2>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openModal('orderRecapModal')" title="Lihat & Salin Rekapan Order Restoran & Pembagian Menu"
+            class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px] font-bold btn-press">
+            Rekap Order
+          </button>
+          <button type="button" onclick="openModal('bulkItemModal')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline px-1">
+            + Banyak
+          </button>
+        </div>
       </div>
 
       <!-- Form Tambah 1 Item -->
@@ -188,7 +194,7 @@
             class="col-span-4 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
-        <!-- Opsi 1: Chip Pemesan Opsional (Default Mati Semua, Max-H-20 Scrollable) -->
+        <!-- Chip Pemesan Opsional (Default Mati Semua, Max-H-20 Scrollable) -->
         <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -302,20 +308,25 @@
       <!-- Summary Content -->
       <div id="summaryContent" class="space-y-2"></div>
 
-      <!-- Action Buttons: Copy WA, Export PNG, Share Link (#data=) -->
-      <div class="grid grid-cols-3 gap-2 pt-2">
-        <button type="button" onclick="copyWhatsAppText()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm btn-press">
-          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-          <span>Salin Teks WA</span>
+      <!-- Action Buttons: 2x2 Grid (Rekap Order, Salin Teks WA, Simpan Struk PNG, Link Share) -->
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="openModal('orderRecapModal')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Rekap Order & Bagi</span>
         </button>
 
-        <button type="button" onclick="exportReceiptImage()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm btn-press">
-          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <button type="button" onclick="copyWhatsAppText()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          <span>Salin Tagihan WA</span>
+        </button>
+
+        <button type="button" onclick="exportReceiptImage()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <span>Simpan Struk PNG</span>
         </button>
 
-        <button type="button" onclick="copyShareLink()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white font-semibold text-xs shadow-sm btn-press">
-          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        <button type="button" onclick="copyShareLink()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white font-semibold text-xs shadow-sm btn-press">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
           <span>Link Share</span>
         </button>
       </div>
@@ -482,6 +493,46 @@
     </div>
   </div>
 
+  <!-- MODAL 9: Rekapan Order Restoran & Pembagian Menu per Pemesan -->
+  <div id="orderRecapModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Rekapan Pesanan Menu</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Pilih mode rekapan untuk order ke resto atau bagi makanan</p>
+        </div>
+        <button type="button" onclick="closeModal('orderRecapModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <!-- 2 Tab Mode Rekapan -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+        <button type="button" id="recapTabRestoBtn" onclick="setOrderRecapTab('resto')"
+          class="py-2 px-2 rounded-lg bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs transition-all">
+          1. Order ke Resto
+        </button>
+        <button type="button" id="recapTabDistBtn" onclick="setOrderRecapTab('dist')"
+          class="py-2 px-2 rounded-lg text-slate-500 dark:text-slate-400 transition-all">
+          2. Siapa Pesan Apa
+        </button>
+      </div>
+
+      <!-- Preview Teks Rekapan -->
+      <div class="flex-1 overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+        <pre id="orderRecapPreviewText" class="text-xs font-mono whitespace-pre-wrap text-slate-800 dark:text-slate-200 leading-relaxed"></pre>
+      </div>
+
+      <!-- Tombol Salin Cepat -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="copyOrderRecap('resto')" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm btn-press">
+          Salin Order Resto
+        </button>
+        <button type="button" onclick="copyOrderRecap('dist')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm btn-press">
+          Salin Siapa Pesan Apa
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-bold shadow-xl animate-toast whitespace-nowrap"></div>
 
@@ -504,6 +555,7 @@
     let savedGroups = [];
     let rekeningInfo = { bank: '', number: '', name: '', include: true };
     let summaryTab = 'detail';
+    let orderRecapTab = 'resto'; // 'resto' | 'dist'
     let waitingWorker = null;
     let editingMemberIndex = null;
     let editingItemId = null;
@@ -875,12 +927,129 @@
         renderSavedGroups();
       } else if (id === 'historyModal') {
         renderBillsHistory();
+      } else if (id === 'orderRecapModal') {
+        renderOrderRecapPreview();
       }
       document.getElementById(id).classList.remove('hidden');
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
+    }
+
+    // ================= REKAPAN ORDER RESTO & SIAPA PESAN APA =================
+    function buildAggregatedMenuData() {
+      const bill = getActiveBill();
+      const map = new Map();
+      let totalPortions = 0;
+
+      bill.items.forEach(it => {
+        const cleanName = String(it.name || 'Item').trim();
+        const key = cleanName.toLowerCase().replace(/\s+/g, ' ');
+        const qty = Math.max(1, Number(it.qty) || 1);
+        totalPortions += qty;
+
+        const validAssignees = Array.isArray(it.assignees)
+          ? it.assignees.filter(m => bill.members.includes(m))
+          : [];
+
+        if (!map.has(key)) {
+          map.set(key, {
+            displayName: cleanName,
+            totalQty: 0,
+            entries: [] // daftar baris { qty, assignees }
+          });
+        }
+        const entry = map.get(key);
+        entry.totalQty += qty;
+        entry.entries.push({ qty, assignees: validAssignees });
+      });
+
+      return {
+        title: bill.title || 'Pesanan',
+        items: Array.from(map.values()),
+        totalPortions
+      };
+    }
+
+    function buildOrderRecapText(mode = 'resto') {
+      const data = buildAggregatedMenuData();
+      if (data.items.length === 0) {
+        return 'Belum ada daftar item pesanan.';
+      }
+
+      const lines = [];
+      if (mode === 'resto') {
+        // 1. Format ringkas untuk order ke restoran (gabung item kembar, tanpa harga/nama orang)
+        lines.push(`*ORDER: ${data.title.toUpperCase()}*`);
+        data.items.forEach(item => {
+          lines.push(`• ${item.totalQty}x ${item.displayName}`);
+        });
+        lines.push(`Total: ${data.totalPortions} item`);
+      } else {
+        // 2. Format pembagian menu (menampilkan siapa saja pemesan tiap menu saat makanan datang)
+        lines.push(`*PEMBAGIAN MENU: ${data.title.toUpperCase()}*`);
+        data.items.forEach(item => {
+          if (item.entries.length === 1) {
+            const single = item.entries[0];
+            const who = single.assignees.length > 0
+              ? single.assignees.join(', ')
+              : 'Belum dipilih';
+            lines.push(`• ${item.totalQty}x ${item.displayName} → ${who}`);
+          } else {
+            // Jika menu sama diinput beberapa baris terpisah dengan pemesan berbeda
+            lines.push(`• ${item.totalQty}x ${item.displayName}:`);
+            item.entries.forEach(sub => {
+              const who = sub.assignees.length > 0
+                ? sub.assignees.join(', ')
+                : 'Belum dipilih';
+              lines.push(`   - ${sub.qty}x → ${who}`);
+            });
+          }
+        });
+        lines.push(`Total: ${data.totalPortions} item`);
+      }
+
+      return lines.join('\n');
+    }
+
+    function setOrderRecapTab(mode) {
+      orderRecapTab = mode;
+      const restoBtn = document.getElementById('recapTabRestoBtn');
+      const distBtn = document.getElementById('recapTabDistBtn');
+
+      if (mode === 'resto') {
+        restoBtn.className = 'py-2 px-2 rounded-lg bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs transition-all';
+        distBtn.className = 'py-2 px-2 rounded-lg text-slate-500 dark:text-slate-400 transition-all';
+      } else {
+        restoBtn.className = 'py-2 px-2 rounded-lg text-slate-500 dark:text-slate-400 transition-all';
+        distBtn.className = 'py-2 px-2 rounded-lg bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-xs transition-all';
+      }
+      renderOrderRecapPreview();
+    }
+
+    function renderOrderRecapPreview() {
+      const previewEl = document.getElementById('orderRecapPreviewText');
+      if (previewEl) {
+        previewEl.textContent = buildOrderRecapText(orderRecapTab);
+      }
+    }
+
+    function copyOrderRecap(mode) {
+      const bill = getActiveBill();
+      if (!bill.items || bill.items.length === 0) {
+        showToast('Daftar item masih kosong');
+        return;
+      }
+      setOrderRecapTab(mode);
+      const text = buildOrderRecapText(mode);
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(mode === 'resto'
+          ? 'Rekap order restoran disalin!'
+          : 'Rekap pembagian menu disalin!');
+      }).catch(() => {
+        showToast('Gagal menyalin teks');
+      });
     }
 
     // ================= CORE CALCULATIONS =================
@@ -1049,7 +1218,6 @@
         }
       });
 
-      // Sinkronkan draft form jika nama lama sempat dipilih di form
       newItemDraftAssignees = newItemDraftAssignees.map(a => (a === oldName ? newName : a));
 
       editingMemberIndex = null;
@@ -1161,10 +1329,9 @@
         name,
         qty,
         price,
-        assignees: [...chosenAssignees] // Menggunakan pilihan di form (default mati semua [])
+        assignees: [...chosenAssignees]
       });
 
-      // Reset form & reset draft pemesan kembali mati semua untuk item berikutnya
       nameEl.value = '';
       qtyEl.value = '1';
       priceEl.value = '';
@@ -1420,7 +1587,7 @@
             name: label,
             qty,
             price: unitPrice,
-            assignees: [] // Default pemesan MATI SEMUA
+            assignees: []
           });
           addedCount++;
         }
