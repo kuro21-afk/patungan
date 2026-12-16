@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patungan-v11.0';
+const CACHE_NAME = 'patungan-v11.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,7 +35,6 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Network-First dengan fallback Cache untuk kelancaran offline & update GitHub Pages
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 

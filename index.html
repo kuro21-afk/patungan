@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.0 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.1 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -14,9 +14,6 @@
         darkMode: 'class',
         theme: {
           extend: {
-            fontFamily: {
-              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            },
             keyframes: {
               popIn: {
                 '0%': { opacity: '0', transform: 'scale(0.96) translateY(6px)' },
@@ -39,8 +36,6 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .btn-press:active { transform: scale(0.97); transition: transform 0.08s ease; }
@@ -50,7 +45,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.0) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.1) siap dipakai!</span>
     <button onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -64,7 +59,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.0</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.1</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -82,8 +77,8 @@
         </button>
 
         <button onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press">
-          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
     </div>
@@ -97,7 +92,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="flex-1">
           <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Judul Acara / Nota</label>
-          <input id="billTitleInput" type="text" placeholder="Contoh: Makan Malam Gacoan" oninput="updateBillTitle(this.value)"
+          <input id="billTitleInput" type="text" placeholder="Contoh: Christmas Dinner" oninput="updateBillTitle(this.value)"
             class="w-full mt-0.5 text-base font-bold bg-transparent border-b border-dashed border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:outline-none pb-1" />
         </div>
         <button onclick="createNewBillPrompt()" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 btn-press">
@@ -121,7 +116,7 @@
     <!-- Peserta & Grup Favorit (Fase 1) -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Anggota Patungan</h2>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Anggota Patungan (<span id="memberCountLabel">0</span>)</h2>
         <button onclick="openModal('groupModal')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
           Grup Favorit
         </button>
@@ -135,13 +130,13 @@
         </button>
       </div>
 
-      <div id="membersList" class="flex flex-wrap gap-1.5"></div>
+      <div id="membersList" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
     </section>
 
     <!-- Daftar Item Pesanan -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Daftar Item & Harga</h2>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Daftar Item (<span id="itemCountLabel">0</span>)</h2>
         <button onclick="openModal('bulkItemModal')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
           + Banyak Sekaligus
         </button>
@@ -164,7 +159,7 @@
       <div id="itemsContainer" class="space-y-2.5 pt-1"></div>
     </section>
 
-    <!-- Pajak, Service, Ongkir, Diskon & Talangan (Fase 1 Sync) -->
+    <!-- Pajak, Service, Ongkir, Diskon & Talangan -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">3. Biaya Tambahan & Talangan</h2>
@@ -174,12 +169,12 @@
       <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label class="text-[11px] text-slate-500 dark:text-slate-400">Pajak / PB1 (%)</label>
-          <input id="taxPercentInput" type="number" step="0.1" placeholder="0" oninput="updateExtras()"
+          <input id="taxPercentInput" type="number" step="0.01" placeholder="0" oninput="updateExtras()"
             class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
           <label class="text-[11px] text-slate-500 dark:text-slate-400">Service (%)</label>
-          <input id="servicePercentInput" type="number" step="0.1" placeholder="0" oninput="updateExtras()"
+          <input id="servicePercentInput" type="number" step="0.01" placeholder="0" oninput="updateExtras()"
             class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
@@ -192,6 +187,15 @@
           <input id="discountInput" type="number" placeholder="0" oninput="updateExtras()"
             class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
+        <div class="col-span-2">
+          <label class="text-[11px] text-slate-500 dark:text-slate-400">Pembulatan per Orang</label>
+          <select id="roundStepSelect" onchange="updateExtras()" class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="0">Tanpa Pembulatan (Exact Rp 1)</option>
+            <option value="100">Bulatkan ke atas Rp 100</option>
+            <option value="500">Bulatkan ke atas Rp 500</option>
+            <option value="1000">Bulatkan ke atas Rp 1.000</option>
+          </select>
+        </div>
       </div>
 
       <!-- Talangan / Yang Bayar Duluan -->
@@ -202,7 +206,7 @@
             Samakan Total Nota
           </button>
         </div>
-        <div id="talanganContainer" class="space-y-1.5"></div>
+        <div id="talanganContainer" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
         <div id="talanganWarning" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2">
           <span id="talanganWarningText"></span>
           <button onclick="autoSyncTalangan()" class="underline font-bold shrink-0">Perbaiki</button>
@@ -235,7 +239,7 @@
       <!-- Summary Content -->
       <div id="summaryContent" class="space-y-2"></div>
 
-      <!-- Action Buttons: Copy WA, Export PNG (Fase 2), Share Link -->
+      <!-- Action Buttons: Copy WA, Export PNG (Fase 2), Share Link (#data=) -->
       <div class="grid grid-cols-3 gap-2 pt-2">
         <button onclick="copyWhatsAppText()" class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm btn-press">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
@@ -255,7 +259,7 @@
     </section>
   </main>
 
-  <!-- MODAL 1: Info Rekening & E-Wallet (Fase 1) -->
+  <!-- MODAL 1: Info Rekening & E-Wallet -->
   <div id="rekeningModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
       <div class="flex items-center justify-between">
@@ -276,7 +280,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: Grup Teman Favorit (Fase 1) -->
+  <!-- MODAL 2: Grup Teman Favorit -->
   <div id="groupModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
       <div class="flex items-center justify-between">
@@ -304,20 +308,20 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Smart Paste Teks Struk / Ojol (Fase 3) -->
+  <!-- MODAL 4: Smart Paste Teks Struk / Ojol -->
   <div id="smartPasteModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Smart Paste Struk / GoFood / Grab</h3>
         <button onclick="closeModal('smartPasteModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Tempel teks salinan rincian pesanan dari GoFood, GrabFood, ShopeeFood, atau hasil salin teks foto struk (Google Lens). Otomatis memisahkan item, pajak, ongkir, dan diskon!</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Tempel teks salinan rincian pesanan dari GoFood, GrabFood, ShopeeFood, atau hasil salin teks foto struk (Google Lens).</p>
       <textarea id="smartPasteTextarea" rows="6" placeholder="Tempel teks struk di sini...&#10;Contoh:&#10;2x Ayam Geprek Rp 36.000&#10;Es Teh Manis 8.000&#10;Biaya pengiriman 12.000&#10;Diskon promo -15.000" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none"></textarea>
       <button onclick="runSmartPaste()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm btn-press">Ekstrak Otomatis ke Nota</button>
     </div>
   </div>
 
-  <!-- MODAL 5: Foto / Crop Struk Referensi (Fase 3) -->
+  <!-- MODAL 5: Foto / Crop Struk Referensi -->
   <div id="scanModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -333,7 +337,7 @@
     </div>
   </div>
 
-  <!-- Pinned Receipt Floating Bar (Fase 3) -->
+  <!-- Pinned Receipt Floating Bar -->
   <div id="pinnedReceiptBar" class="hidden fixed bottom-3 inset-x-3 z-40 max-w-lg mx-auto bg-white dark:bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl p-2.5 animate-pop">
     <div class="flex items-center justify-between mb-1.5 px-1">
       <span class="text-xs font-bold text-amber-600 dark:text-amber-400">Struk Referensi (Scroll/Zoom untuk baca)</span>
@@ -344,16 +348,21 @@
     </div>
   </div>
 
-  <!-- MODAL 6: Riwayat Multi-Tagihan (Fase 3) -->
+  <!-- MODAL 6: Riwayat Multi-Tagihan & Backup JSON -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop max-h-[85vh] flex flex-col">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Riwayat Multi-Tagihan</h3>
+        <h3 class="font-bold text-base">Riwayat Multi-Tagihan & Data</h3>
         <button onclick="closeModal('historyModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
-      <button onclick="createNewBillPrompt(); closeModal('historyModal')" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs btn-press">
-        + Buat Nota Patungan Baru
-      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="createNewBillPrompt(); closeModal('historyModal')" class="py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs btn-press">
+          + Nota Baru
+        </button>
+        <button onclick="exportBackupJson()" class="py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs btn-press">
+          Ekspor Backup JSON
+        </button>
+      </div>
       <div id="billsHistoryList" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
     </div>
   </div>
@@ -361,11 +370,12 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-bold shadow-xl animate-toast whitespace-nowrap"></div>
 
-  <!-- Hidden Canvas for PNG Receipt Export (Fase 2) -->
+  <!-- Hidden Canvas for PNG Receipt Export -->
   <canvas id="receiptCanvas" class="hidden"></canvas>
 
   <script>
-    // ================= STATE & STORAGE =================
+    // ================= STORAGE KEYS & MIGRATION =================
+    const LEGACY_KEY = 'patungan_split_bill_v1';
     const STORAGE_KEY = 'patungan_v11_state';
     const GROUPS_KEY = 'patungan_v11_groups';
     const REK_KEY = 'patungan_v11_rekening';
@@ -385,6 +395,7 @@
       return {
         id: 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         title,
+        date: new Date().toISOString().slice(0, 10),
         updatedAt: Date.now(),
         members: ['Aku', 'Teman 1'],
         items: [],
@@ -392,8 +403,151 @@
         servicePercent: 0,
         deliveryFee: 0,
         discount: 0,
+        roundStep: 0,
         paidBy: { 'Aku': 0, 'Teman 1': 0 }
       };
+    }
+
+    // Parse compact array format: [2, title, date, [[name, paid, color], ...], [[itemName, price, qty, [memberIdx...]], ...], [taxMode, taxVal, srvMode, srvVal, delivMode, delivVal, discMode, discVal, totalTaxAmt, totalSrvAmt, totalDelivAmt, roundStep]]
+    function parseCompactArrayBill(arr, titleSuffix = '') {
+      if (!Array.isArray(arr) || arr.length < 5) return null;
+      const title = (arr[1] || 'Nota Impor') + titleSuffix;
+      const date = arr[2] || new Date().toISOString().slice(0, 10);
+      const rawMembers = Array.isArray(arr[3]) ? arr[3] : [];
+      const rawItems = Array.isArray(arr[4]) ? arr[4] : [];
+      const extras = Array.isArray(arr[5]) ? arr[5] : [];
+
+      const members = [];
+      const paidBy = {};
+      rawMembers.forEach((mEntry, idx) => {
+        const mName = Array.isArray(mEntry) ? String(mEntry[0]) : String(mEntry?.name || `Teman ${idx + 1}`);
+        const mPaid = Array.isArray(mEntry) ? (Number(mEntry[1]) || 0) : (Number(mEntry?.paid) || 0);
+        members.push(mName);
+        paidBy[mName] = mPaid;
+      });
+
+      const items = rawItems.map((itEntry, idx) => {
+        const name = Array.isArray(itEntry) ? String(itEntry[0]) : String(itEntry?.name || 'Item');
+        const price = Array.isArray(itEntry) ? (Number(itEntry[1]) || 0) : (Number(itEntry?.price) || 0);
+        const qty = Array.isArray(itEntry) ? Math.max(1, Number(itEntry[2]) || 1) : Math.max(1, Number(itEntry?.qty) || 1);
+        const idxList = Array.isArray(itEntry) && Array.isArray(itEntry[3]) ? itEntry[3] : [];
+        const assignees = idxList.map(i => members[i]).filter(Boolean);
+        return {
+          id: 'it_' + Date.now() + '_' + idx,
+          name,
+          price,
+          qty,
+          assignees: assignees.length > 0 ? assignees : [...members]
+        };
+      });
+
+      const subtotal = items.reduce((s, it) => s + (it.price * it.qty), 0);
+
+      // Extract tax, service, delivery, discount from extras array
+      // Format: [taxMode, taxVal, srvMode, srvVal, delivMode, delivVal, discMode, discVal, totalTaxAmt, totalSrvAmt, totalDelivAmt, roundStep]
+      let taxPercent = Number(extras[1]) || 0;
+      let servicePercent = Number(extras[3]) || 0;
+      let deliveryFee = Number(extras[5]) || 0;
+      let discount = Number(extras[7]) || 0;
+
+      // Jika pajak disimpan sebagai nominal total (extras[8] > 0 sementara extras[1] == 0)
+      if (taxPercent === 0 && (Number(extras[8]) || 0) > 0 && subtotal > 0) {
+        taxPercent = Number(((Number(extras[8]) / subtotal) * 100).toFixed(4));
+      }
+      if (servicePercent === 0 && (Number(extras[9]) || 0) > 0 && subtotal > 0) {
+        servicePercent = Number(((Number(extras[9]) / subtotal) * 100).toFixed(4));
+      }
+      if (deliveryFee === 0 && (Number(extras[10]) || 0) > 0) {
+        deliveryFee = Number(extras[10]) || 0;
+      }
+      const roundStep = Number(extras[11]) || 0;
+
+      return {
+        id: 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        date,
+        updatedAt: Date.now(),
+        members: members.length > 0 ? members : ['Aku'],
+        items,
+        taxPercent,
+        servicePercent,
+        deliveryFee,
+        discount,
+        roundStep,
+        paidBy
+      };
+    }
+
+    function parseLegacyObjectBill(obj) {
+      if (!obj || typeof obj !== 'object') return null;
+      if (Array.isArray(obj)) return parseCompactArrayBill(obj);
+
+      const members = Array.isArray(obj.members)
+        ? obj.members.map(m => (typeof m === 'string' ? m : m.name)).filter(Boolean)
+        : ['Aku'];
+
+      const paidBy = {};
+      members.forEach(m => { paidBy[m] = 0; });
+      if (Array.isArray(obj.members)) {
+        obj.members.forEach(m => {
+          if (typeof m === 'object' && m.name) paidBy[m.name] = Number(m.paid) || 0;
+        });
+      }
+      if (obj.paidBy && typeof obj.paidBy === 'object') {
+        Object.assign(paidBy, obj.paidBy);
+      }
+
+      const items = Array.isArray(obj.items) ? obj.items.map((it, idx) => {
+        let assignees = [...members];
+        if (Array.isArray(it.assignees) && it.assignees.length > 0) {
+          assignees = it.assignees.map(a => typeof a === 'number' ? members[a] : a).filter(Boolean);
+        } else if (Array.isArray(it.sharedBy) && it.sharedBy.length > 0) {
+          assignees = it.sharedBy.map(a => typeof a === 'number' ? members[a] : a).filter(Boolean);
+        }
+        return {
+          id: it.id || ('it_' + Date.now() + '_' + idx),
+          name: it.name || 'Item',
+          price: Number(it.price) || 0,
+          qty: Math.max(1, Number(it.qty) || 1),
+          assignees: assignees.length > 0 ? assignees : [...members]
+        };
+      }) : [];
+
+      return {
+        id: obj.id || ('bill_' + Date.now()),
+        title: obj.title || obj.eventName || 'Nota Lama (Dipulihkan)',
+        date: obj.date || new Date().toISOString().slice(0, 10),
+        updatedAt: Date.now(),
+        members,
+        items,
+        taxPercent: Number(obj.taxPercent ?? obj.tax) || 0,
+        servicePercent: Number(obj.servicePercent ?? obj.service) || 0,
+        deliveryFee: Number(obj.deliveryFee ?? obj.delivery) || 0,
+        discount: Number(obj.discount) || 0,
+        roundStep: Number(obj.roundStep) || 0,
+        paidBy
+      };
+    }
+
+    function encodeBillToCompactArray(bill) {
+      const calc = calculateBill();
+      const membersArr = bill.members.map((m, idx) => [m, Number(bill.paidBy[m]) || 0, idx % 8]);
+      const itemsArr = bill.items.map(it => {
+        const assigned = (it.assignees && it.assignees.length > 0) ? it.assignees : bill.members;
+        const idxArr = assigned.map(name => bill.members.indexOf(name)).filter(i => i >= 0);
+        return [it.name, Number(it.price) || 0, Number(it.qty) || 1, idxArr];
+      });
+      const extrasArr = [
+        0, Number(bill.taxPercent) || 0,
+        0, Number(bill.servicePercent) || 0,
+        0, Number(bill.deliveryFee) || 0,
+        0, Number(bill.discount) || 0,
+        Math.round(calc.taxAmount),
+        Math.round(calc.serviceAmount),
+        Math.round(calc.deliveryAmount),
+        Number(bill.roundStep) || 0
+      ];
+      return [2, bill.title, bill.date || new Date().toISOString().slice(0, 10), membersArr, itemsArr, extrasArr];
     }
 
     function getActiveBill() {
@@ -418,13 +572,13 @@
     }
 
     function loadState() {
-      // Theme
+      // 1. Theme
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
       }
 
-      // Rekening & Groups
+      // 2. Rekening & Groups
       try {
         const r = JSON.parse(localStorage.getItem(REK_KEY));
         if (r) rekeningInfo = r;
@@ -434,48 +588,81 @@
         if (Array.isArray(g)) savedGroups = g;
       } catch (e) {}
 
-      // Check URL Shared Data (?d=...)
-      const params = new URLSearchParams(window.location.search);
-      const sharedData = params.get('d');
-      if (sharedData && typeof LZString !== 'undefined') {
-        try {
-          const decompressed = LZString.decompressFromEncodedURIComponent(sharedData);
-          if (decompressed) {
-            const importedBill = JSON.parse(decompressed);
-            if (importedBill && importedBill.members && importedBill.items) {
-              importedBill.id = 'bill_' + Date.now();
-              importedBill.title = (importedBill.title || 'Nota Dibagikan') + ' (Impor)';
-              const existingRaw = localStorage.getItem(STORAGE_KEY);
-              if (existingRaw) appState = JSON.parse(existingRaw);
-              appState.bills.unshift(importedBill);
-              appState.activeBillId = importedBill.id;
-              saveState();
-              window.history.replaceState({}, document.title, window.location.pathname);
-              showToast('Nota dari link berhasil dimuat!');
-              return;
-            }
-          }
-        } catch (err) {
-          console.error('Gagal impor link:', err);
-        }
-      }
-
-      // Load local bills
+      // 3. Load existing v11 bills
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.bills) && parsed.bills.length > 0) {
+          if (parsed && Array.isArray(parsed.bills)) {
             appState = parsed;
-            return;
           }
         }
       } catch (e) {}
 
-      // Fallback initial bill
-      const initBill = createDefaultBill('Makan Bareng');
-      appState = { activeBillId: initBill.id, bills: [initBill] };
-      saveState();
+      // 4. Auto-migrate legacy localStorage ('patungan_split_bill_v1') if v11 is empty
+      if (appState.bills.length === 0) {
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            const migratedBill = parseLegacyObjectBill(legacyParsed);
+            if (migratedBill && (migratedBill.items.length > 0 || migratedBill.members.length > 1)) {
+              appState.bills.push(migratedBill);
+              appState.activeBillId = migratedBill.id;
+              saveState();
+              showToast('Data lama kamu berhasil dipulihkan otomatis!');
+            }
+          }
+        } catch (e) {
+          console.error('Migrasi data lama gagal:', e);
+        }
+      }
+
+      // 5. Check URL Hash (#data=...) OR Query (?d=...)
+      let encodedPayload = null;
+      if (window.location.hash && window.location.hash.includes('data=')) {
+        const hashMatch = window.location.hash.match(/data=([^&]+)/);
+        if (hashMatch) encodedPayload = decodeURIComponent(hashMatch[1]);
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        encodedPayload = params.get('data') || params.get('d');
+      }
+
+      if (encodedPayload && typeof LZString !== 'undefined') {
+        try {
+          const decompressed = LZString.decompressFromEncodedURIComponent(encodedPayload);
+          if (decompressed) {
+            const parsedShare = JSON.parse(decompressed);
+            const importedBill = Array.isArray(parsedShare)
+              ? parseCompactArrayBill(parsedShare)
+              : parseLegacyObjectBill(parsedShare);
+
+            if (importedBill && importedBill.members && importedBill.items) {
+              // Hindari duplikasi jika nota dengan judul & jumlah item sama persis baru saja diimpor
+              const duplicate = appState.bills.find(b => b.title === importedBill.title && b.items.length === importedBill.items.length && b.members.length === importedBill.members.length);
+              if (duplicate) {
+                appState.activeBillId = duplicate.id;
+              } else {
+                appState.bills.unshift(importedBill);
+                appState.activeBillId = importedBill.id;
+              }
+              saveState();
+              window.history.replaceState({}, document.title, window.location.pathname);
+              showToast(`Nota "${importedBill.title}" berhasil dimuat!`);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Gagal membaca #data= dari URL:', err);
+        }
+      }
+
+      // 6. Fallback initial bill if still empty
+      if (appState.bills.length === 0) {
+        const initBill = createDefaultBill('Makan Bareng');
+        appState = { activeBillId: initBill.id, bills: [initBill] };
+        saveState();
+      }
     }
 
     // ================= HELPERS & UI =================
@@ -484,12 +671,18 @@
       return 'Rp ' + val.toLocaleString('id-ID');
     }
 
+    function applyRounding(amount, step) {
+      const s = Number(step) || 0;
+      if (s <= 0 || amount <= 0) return amount;
+      return Math.ceil(amount / s) * s;
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function toggleDarkMode() {
@@ -557,13 +750,14 @@
       bill.members.forEach(m => {
         const ratio = subtotal > 0 ? (memberSubtotals[m] / subtotal) : (1 / Math.max(1, bill.members.length));
         const extraShare = subtotal > 0 ? (netExtra * ratio) : 0;
-        const totalOwed = Math.max(0, memberSubtotals[m] + extraShare);
+        const rawOwed = Math.max(0, memberSubtotals[m] + extraShare);
+        const totalOwed = applyRounding(rawOwed, bill.roundStep);
         const paid = Number(bill.paidBy[m]) || 0;
         memberTotals[m] = totalOwed;
-        memberNetBalance[m] = paid - totalOwed; // + berarti kelebihan bayar (piutang), - berarti kurang bayar (utang)
+        memberNetBalance[m] = paid - totalOwed;
       });
 
-      // Settlement / Transfer Optimization
+      // Settlement Optimization
       const debtors = [];
       const creditors = [];
       Object.entries(memberNetBalance).forEach(([name, bal]) => {
@@ -627,7 +821,6 @@
       }
       bill.members.push(name);
       bill.paidBy[name] = 0;
-      // Assign to items that previously had all members selected
       bill.items.forEach(it => {
         if (!it.assignees || it.assignees.length === bill.members.length - 1) {
           it.assignees = [...bill.members];
@@ -729,6 +922,7 @@
       bill.servicePercent = parseFloat(document.getElementById('servicePercentInput').value) || 0;
       bill.deliveryFee = parseFloat(document.getElementById('deliveryFeeInput').value) || 0;
       bill.discount = parseFloat(document.getElementById('discountInput').value) || 0;
+      bill.roundStep = parseInt(document.getElementById('roundStepSelect').value, 10) || 0;
       saveState();
       renderSummaryAndTalangan();
     }
@@ -746,7 +940,6 @@
       const grand = Math.round(calc.grandTotal);
       if (bill.members.length === 0) return;
 
-      // Cari siapa yang sudah diisi nominalnya > 0, kalau tidak ada pakai anggota pertama
       const payers = bill.members.filter(m => (Number(bill.paidBy[m]) || 0) > 0);
       const targetPayer = payers.length === 1 ? payers[0] : bill.members[0];
 
@@ -848,7 +1041,6 @@
 
       lines.forEach(line => {
         const lower = line.toLowerCase();
-        // Extract trailing price (supports Rp 25.000, 25,000, -15.000)
         const priceMatch = line.match(/(-?\s*(?:rp\.?\s*)?[0-9]{1,3}(?:[.,][0-9]{3})+|-?\s*(?:rp\.?\s*)?[0-9]{3,})$/i);
         if (!priceMatch) return;
 
@@ -866,21 +1058,13 @@
         }
 
         if (smartMode) {
-          if (lower.includes('subtotal') || lower.includes('total pembayaran') || lower.includes('grand total')) {
-            return; // skip summary lines
-          }
+          if (lower.includes('subtotal') || lower.includes('total pembayaran') || lower.includes('grand total')) return;
           if (isNegative) {
             bill.discount = (Number(bill.discount) || 0) + val;
             addedCount++;
             return;
           }
-          if (lower.includes('ongkir') || lower.includes('pengiriman') || lower.includes('delivery') || lower.includes('biaya layanan') || lower.includes('biaya aplikasi')) {
-            bill.deliveryFee = (Number(bill.deliveryFee) || 0) + val;
-            addedCount++;
-            return;
-          }
-          if (lower.includes('pajak') || lower.includes('pb1') || lower.includes('ppn')) {
-            // Estimasi persen jika subtotal ada, atau masukkan ke deliveryFee
+          if (lower.includes('ongkir') || lower.includes('pengiriman') || lower.includes('delivery') || lower.includes('biaya layanan') || lower.includes('biaya aplikasi') || lower.includes('pajak') || lower.includes('pb1')) {
             bill.deliveryFee = (Number(bill.deliveryFee) || 0) + val;
             addedCount++;
             return;
@@ -888,7 +1072,6 @@
         }
 
         if (val > 0 && label) {
-          // Jika harga tertulis di struk adalah total baris (misal 2x item = 20000), bagi dengan qty agar harga satuan akurat
           const unitPrice = (qty > 1 && smartMode) ? Math.round(val / qty) : val;
           bill.items.push({
             id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -964,6 +1147,17 @@
       renderAll();
     }
 
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `patungan-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON diunduh');
+    }
+
     function updateHistoryBadge() {
       const badge = document.getElementById('historyBadge');
       if (appState.bills.length > 1) {
@@ -994,7 +1188,7 @@
       }).join('');
     }
 
-    // ================= SHARING & FASE 2 PNG RECEIPT EXPORT =================
+    // ================= SHARING & PNG RECEIPT EXPORT =================
     function buildWhatsAppMessage() {
       const bill = getActiveBill();
       const calc = calculateBill();
@@ -1042,14 +1236,15 @@
 
     function copyShareLink() {
       if (typeof LZString === 'undefined') {
-        showToast('Library kompresi belum siap');
+        showToast('File lz-string.min.js belum termuat');
         return;
       }
       const bill = getActiveBill();
-      const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(bill));
-      const url = `${window.location.origin}${window.location.pathname}?d=${compressed}`;
+      const compactArr = encodeBillToCompactArray(bill);
+      const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactArr));
+      const url = `${window.location.origin}${window.location.pathname}#data=${compressed}`;
       navigator.clipboard.writeText(url).then(() => {
-        showToast('Link interaktif nota disalin!');
+        showToast('Link #data= interaktif berhasil disalin!');
       });
     }
 
@@ -1068,11 +1263,9 @@
       canvas.width = width;
       canvas.height = height;
 
-      // Paper background
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, width, height);
 
-      // Top Header Accent
       ctx.fillStyle = '#059669';
       ctx.fillRect(0, 0, width, 16);
 
@@ -1091,7 +1284,6 @@
       ctx.font = '16px system-ui, sans-serif';
       ctx.fillText(new Date().toLocaleDateString('id-ID', { dateStyle: 'full' }), padding, y);
 
-      // Dashed divider
       y += 24;
       ctx.strokeStyle = '#cbd5e1';
       ctx.setLineDash([8, 6]);
@@ -1101,7 +1293,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Per Member Breakdown
       y += 38;
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 20px system-ui, sans-serif';
@@ -1131,7 +1322,6 @@
         });
       });
 
-      // Grand Total Box
       y += 36;
       ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(padding, y, width - padding * 2, 64);
@@ -1144,7 +1334,6 @@
       ctx.fillText(gtStr, width - padding - 20 - gtw, y + 40);
       y += 64;
 
-      // Transfers
       if (calc.transfers.length > 0) {
         y += 42;
         ctx.fillStyle = '#0f172a';
@@ -1162,7 +1351,6 @@
         });
       }
 
-      // Rekening
       if (rekeningInfo.include && (rekeningInfo.bank || rekeningInfo.number)) {
         y += 42;
         ctx.fillStyle = '#ecfdf5';
@@ -1176,7 +1364,6 @@
         }
       }
 
-      // Download PNG
       const link = document.createElement('a');
       const safeTitle = bill.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       link.download = `struk-${safeTitle || 'patungan'}.png`;
@@ -1201,10 +1388,14 @@
       const bill = getActiveBill();
       document.getElementById('billTitleInput').value = bill.title;
       document.getElementById('activeBillSubtitle').textContent = bill.title;
+      document.getElementById('memberCountLabel').textContent = bill.members.length;
+      document.getElementById('itemCountLabel').textContent = bill.items.length;
+
       document.getElementById('taxPercentInput').value = bill.taxPercent || '';
       document.getElementById('servicePercentInput').value = bill.servicePercent || '';
       document.getElementById('deliveryFeeInput').value = bill.deliveryFee || '';
       document.getElementById('discountInput').value = bill.discount || '';
+      document.getElementById('roundStepSelect').value = String(bill.roundStep || 0);
 
       // Render Members
       const membersEl = document.getElementById('membersList');
