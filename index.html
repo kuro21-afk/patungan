@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.8 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.8.1 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.8) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.8.1) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.8</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.8.1</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -607,7 +607,7 @@
     let editingItemId = null;
 
     // Draft pemesan opsional di form Tambah Item (default mati semua [])
-    let newItemDraftAssignees = []; newItemDraftWeights = {};
+    let newItemDraftAssignees = [];
     // Draft bobot porsi per orang (nama -> jumlah porsi integer >= 1)
     let newItemDraftWeights = {};
 
@@ -1484,7 +1484,7 @@
       const bill = getActiveBill();
       const validDraft = newItemDraftAssignees.filter(m => bill.members.includes(m));
       if (validDraft.length === bill.members.length) {
-        newItemDraftAssignees = []; newItemDraftWeights = {};
+        newItemDraftAssignees = [];
         newItemDraftWeights = {};
       } else {
         newItemDraftAssignees = [...bill.members];
@@ -1574,7 +1574,7 @@
       nameEl.value = '';
       qtyEl.value = '1';
       priceEl.value = '';
-      newItemDraftAssignees = []; newItemDraftWeights = {};
+      newItemDraftAssignees = [];
       newItemDraftWeights = {};
       nameEl.focus();
       saveState();
