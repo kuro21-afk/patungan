@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.2 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.3 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.2) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.3) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.2</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.3</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -336,7 +336,7 @@
 
         <button type="button" onclick="copyShareLink()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white font-semibold text-xs shadow-sm btn-press">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-          <span>Salin Link Share</span>
+          <span>Ekspor Link Share</span>
         </button>
 
         <button type="button" onclick="openModal('importLinkModal')" class="col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-sm btn-press">
