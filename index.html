@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.7 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.8 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.7) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.8) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.7</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.8</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -607,7 +607,47 @@
     let editingItemId = null;
 
     // Draft pemesan opsional di form Tambah Item (default mati semua [])
-    let newItemDraftAssignees = [];
+    let newItemDraftAssignees = []; newItemDraftWeights = {};
+    // Draft bobot porsi per orang (nama -> jumlah porsi integer >= 1)
+    let newItemDraftWeights = {};
+
+    function getItemWeightsMap(item, members) {
+      const map = {};
+      if (!item) return map;
+      const validMembers = Array.isArray(members) ? members : getActiveBill().members;
+      if (item.weights && typeof item.weights === 'object') {
+        Object.entries(item.weights).forEach(([m, w]) => {
+          const nw = Math.max(0, Math.round(Number(w) || 0));
+          if (nw > 0 && validMembers.includes(m)) map[m] = nw;
+        });
+      }
+      if (Array.isArray(item.assignees)) {
+        item.assignees.forEach(m => {
+          if (validMembers.includes(m) && !(m in map)) {
+            map[m] = 1;
+          }
+        });
+      }
+      return map;
+    }
+
+    function syncItemAssigneesFromWeights(item, weightsMap) {
+      const cleanWeights = {};
+      const assignees = [];
+      Object.entries(weightsMap).forEach(([m, w]) => {
+        const nw = Math.max(0, Math.round(Number(w) || 0));
+        if (nw > 0) {
+          cleanWeights[m] = nw;
+          assignees.push(m);
+        }
+      });
+      item.weights = cleanWeights;
+      item.assignees = assignees;
+    }
+
+    function getTotalWeight(weightsMap) {
+      return Object.values(weightsMap).reduce((s, w) => s + (Number(w) || 0), 0);
+    }
 
     // Search & Filter State
     let searchQuery = '';
@@ -653,13 +693,31 @@
         const price = Array.isArray(itEntry) ? (Number(itEntry[1]) || 0) : (Number(itEntry?.price) || 0);
         const qty = Array.isArray(itEntry) ? Math.max(1, Number(itEntry[2]) || 1) : Math.max(1, Number(itEntry?.qty) || 1);
         const idxList = Array.isArray(itEntry) && Array.isArray(itEntry[3]) ? itEntry[3] : [];
-        const assignees = idxList.map(i => members[i]).filter(Boolean);
+        const assignees = [];
+        const weights = {};
+        idxList.forEach(entry => {
+          if (Array.isArray(entry)) {
+            const m = members[entry[0]];
+            const w = Math.max(1, Math.round(Number(entry[1]) || 1));
+            if (m) {
+              assignees.push(m);
+              weights[m] = w;
+            }
+          } else {
+            const m = members[entry];
+            if (m) {
+              assignees.push(m);
+              weights[m] = 1;
+            }
+          }
+        });
         return {
           id: 'it_' + Date.now() + '_' + idx,
           name,
           price,
           qty,
-          assignees
+          assignees,
+          weights
         };
       });
 
@@ -752,8 +810,14 @@
       const calc = calculateBill();
       const membersArr = bill.members.map((m, idx) => [m, Number(bill.paidBy[m]) || 0, idx % 8]);
       const itemsArr = bill.items.map(it => {
-        const assigned = Array.isArray(it.assignees) ? it.assignees : [];
-        const idxArr = assigned.map(name => bill.members.indexOf(name)).filter(i => i >= 0);
+        const wMap = getItemWeightsMap(it, bill.members);
+        const idxArr = [];
+        Object.entries(wMap).forEach(([name, w]) => {
+          const i = bill.members.indexOf(name);
+          if (i >= 0) {
+            idxArr.push(w > 1 ? [i, w] : i);
+          }
+        });
         return [it.name, Number(it.price) || 0, Number(it.qty) || 1, idxArr];
       });
       const extrasArr = [
@@ -817,7 +881,7 @@
               appState.activeBillId = importedBill.id;
             }
           }
-          newItemDraftAssignees = [];
+          newItemDraftAssignees = []; newItemDraftWeights = {};
           saveState();
           showToast(`Nota "${importedBill.title}" berhasil dimuat!`);
           return true;
@@ -1209,24 +1273,26 @@
       let unassignedCount = 0;
 
       bill.items.forEach(item => {
-        const assigned = Array.isArray(item.assignees)
-          ? item.assignees.filter(m => bill.members.includes(m))
-          : [];
+        const wMap = getItemWeightsMap(item, bill.members);
+        const assignedEntries = Object.entries(wMap);
+        const totalW = getTotalWeight(wMap);
 
-        if (assigned.length === 0) {
+        if (assignedEntries.length === 0 || totalW <= 0) {
           unassignedCount++;
           return;
         }
 
         const itemTotal = item.price * item.qty;
         assignedSubtotal += itemTotal;
-        const share = itemTotal / assigned.length;
-        assigned.forEach(m => {
+        assignedEntries.forEach(([m, w]) => {
+          const share = itemTotal * (w / totalW);
           memberSubtotals[m] += share;
           memberItems[m].push({
             name: item.name,
             qty: item.qty,
-            splitCount: assigned.length,
+            weight: w,
+            totalWeight: totalW,
+            splitCount: assignedEntries.length,
             share
           });
         });
@@ -1351,9 +1417,17 @@
         if (Array.isArray(it.assignees)) {
           it.assignees = it.assignees.map(a => (a === oldName ? newName : a));
         }
+        if (it.weights && typeof it.weights === 'object' && oldName in it.weights) {
+          it.weights[newName] = it.weights[oldName];
+          delete it.weights[oldName];
+        }
       });
 
       newItemDraftAssignees = newItemDraftAssignees.map(a => (a === oldName ? newName : a));
+      if (oldName in newItemDraftWeights) {
+        newItemDraftWeights[newName] = newItemDraftWeights[oldName];
+        delete newItemDraftWeights[oldName];
+      }
 
       editingMemberIndex = null;
       closeModal('editMemberModal');
@@ -1376,31 +1450,46 @@
         if (Array.isArray(it.assignees)) {
           it.assignees = it.assignees.filter(m => m !== name);
         }
+        if (it.weights && typeof it.weights === 'object') {
+          delete it.weights[name];
+        }
       });
       newItemDraftAssignees = newItemDraftAssignees.filter(m => m !== name);
+      delete newItemDraftWeights[name];
       saveState();
       renderAll();
     }
 
-    function toggleNewItemDraftAssigneeByIdx(memberIdx) {
+    function adjustNewItemDraftWeightByIdx(memberIdx, delta) {
       const bill = getActiveBill();
       const memberName = bill.members[memberIdx];
       if (!memberName) return;
-      if (newItemDraftAssignees.includes(memberName)) {
-        newItemDraftAssignees = newItemDraftAssignees.filter(m => m !== memberName);
+      const cur = Math.max(0, Number(newItemDraftWeights[memberName]) || 0);
+      const next = Math.max(0, cur + delta);
+      if (next > 0) {
+        newItemDraftWeights[memberName] = next;
+        if (!newItemDraftAssignees.includes(memberName)) newItemDraftAssignees.push(memberName);
       } else {
-        newItemDraftAssignees.push(memberName);
+        delete newItemDraftWeights[memberName];
+        newItemDraftAssignees = newItemDraftAssignees.filter(m => m !== memberName);
       }
       renderNewItemDraftAssignees();
+    }
+
+    function toggleNewItemDraftAssigneeByIdx(memberIdx) {
+      adjustNewItemDraftWeightByIdx(memberIdx, 1);
     }
 
     function toggleAllNewItemDraftAssignees() {
       const bill = getActiveBill();
       const validDraft = newItemDraftAssignees.filter(m => bill.members.includes(m));
       if (validDraft.length === bill.members.length) {
-        newItemDraftAssignees = [];
+        newItemDraftAssignees = []; newItemDraftWeights = {};
+        newItemDraftWeights = {};
       } else {
         newItemDraftAssignees = [...bill.members];
+        newItemDraftWeights = {};
+        bill.members.forEach(m => { newItemDraftWeights[m] = 1; });
       }
       renderNewItemDraftAssignees();
     }
@@ -1408,13 +1497,19 @@
     function renderNewItemDraftAssignees() {
       const bill = getActiveBill();
       newItemDraftAssignees = newItemDraftAssignees.filter(m => bill.members.includes(m));
+      Object.keys(newItemDraftWeights).forEach(m => {
+        if (!bill.members.includes(m) || (Number(newItemDraftWeights[m]) || 0) <= 0) {
+          delete newItemDraftWeights[m];
+        }
+      });
       const allSelected = newItemDraftAssignees.length === bill.members.length && bill.members.length > 0;
+      const totalPortion = Object.values(newItemDraftWeights).reduce((s, w) => s + (Number(w) || 0), 0);
 
       const countLabel = document.getElementById('newItemDraftCountLabel');
       if (countLabel) {
         countLabel.textContent = newItemDraftAssignees.length > 0
-          ? `(${newItemDraftAssignees.length} dipilih)`
-          : '(opsional, default mati)';
+          ? `(${newItemDraftAssignees.length} org • ${totalPortion} porsi)`
+          : '(tap +1 untuk tambah porsi)';
         countLabel.className = newItemDraftAssignees.length > 0
           ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
           : 'text-slate-400';
@@ -1428,14 +1523,19 @@
       const container = document.getElementById('newItemDraftAssignees');
       if (!container) return;
       container.innerHTML = bill.members.map((m, mIdx) => {
-        const active = newItemDraftAssignees.includes(m);
+        const w = Math.max(0, Number(newItemDraftWeights[m]) || 0);
+        const active = w > 0;
         return `
-          <button type="button" onclick="toggleNewItemDraftAssigneeByIdx(${mIdx})"
-            class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active
-              ? 'bg-emerald-600 text-white shadow-2xs'
-              : 'bg-slate-200/80 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">
-            ${escapeHtml(m)}
-          </button>
+          <div class="inline-flex items-center rounded-md overflow-hidden border transition-colors ${active
+            ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+            : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-transparent'}">
+            ${active ? `<button type="button" onclick="adjustNewItemDraftWeightByIdx(${mIdx}, -1)" title="Kurangi porsi" class="px-1.5 py-0.5 text-[11px] font-bold hover:bg-emerald-700 leading-none">−</button>` : ''}
+            <button type="button" onclick="adjustNewItemDraftWeightByIdx(${mIdx}, 1)" title="Tap untuk +1 porsi"
+              class="px-2 py-0.5 text-[11px] font-medium leading-none flex items-center gap-1">
+              <span>${escapeHtml(m)}</span>
+              ${active ? `<span class="text-[10px] font-black bg-white/25 px-1 rounded">x${w}</span>` : ''}
+            </button>
+          </div>
         `;
       }).join('');
     }
@@ -1457,19 +1557,25 @@
 
       const bill = getActiveBill();
       const chosenAssignees = newItemDraftAssignees.filter(m => bill.members.includes(m));
+      const chosenWeights = {};
+      chosenAssignees.forEach(m => {
+        chosenWeights[m] = Math.max(1, Number(newItemDraftWeights[m]) || 1);
+      });
 
       bill.items.push({
         id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         name,
         qty,
         price,
-        assignees: [...chosenAssignees]
+        assignees: [...chosenAssignees],
+        weights: chosenWeights
       });
 
       nameEl.value = '';
       qtyEl.value = '1';
       priceEl.value = '';
-      newItemDraftAssignees = [];
+      newItemDraftAssignees = []; newItemDraftWeights = {};
+      newItemDraftWeights = {};
       nameEl.focus();
       saveState();
       renderAll();
@@ -1525,32 +1631,36 @@
       renderAll();
     }
 
-    function toggleItemAssigneeByIdx(itemId, memberIdx) {
+    function adjustItemWeightByIdx(itemId, memberIdx, delta) {
       const bill = getActiveBill();
       const item = bill.items.find(it => it.id === itemId);
       const memberName = bill.members[memberIdx];
       if (!item || !memberName) return;
-      if (!Array.isArray(item.assignees)) item.assignees = [];
-
-      if (item.assignees.includes(memberName)) {
-        item.assignees = item.assignees.filter(m => m !== memberName);
-      } else {
-        item.assignees.push(memberName);
-      }
+      const wMap = getItemWeightsMap(item, bill.members);
+      const cur = Math.max(0, Number(wMap[memberName]) || 0);
+      const next = Math.max(0, cur + delta);
+      if (next > 0) wMap[memberName] = next;
+      else delete wMap[memberName];
+      syncItemAssigneesFromWeights(item, wMap);
       saveState();
       renderAll();
+    }
+
+    function toggleItemAssigneeByIdx(itemId, memberIdx) {
+      adjustItemWeightByIdx(itemId, memberIdx, 1);
     }
 
     function toggleAllForItem(itemId) {
       const bill = getActiveBill();
       const item = bill.items.find(it => it.id === itemId);
       if (!item) return;
-      if (!Array.isArray(item.assignees)) item.assignees = [];
-
-      if (item.assignees.length === bill.members.length) {
-        item.assignees = [];
+      const wMap = getItemWeightsMap(item, bill.members);
+      if (Object.keys(wMap).length === bill.members.length) {
+        syncItemAssigneesFromWeights(item, {});
       } else {
-        item.assignees = [...bill.members];
+        const allMap = {};
+        bill.members.forEach(m => { allMap[m] = 1; });
+        syncItemAssigneesFromWeights(item, allMap);
       }
       saveState();
       renderAll();
@@ -1628,7 +1738,7 @@
       bill.paidBy = {};
       bill.members.forEach(m => bill.paidBy[m] = 0);
       bill.items.forEach(it => it.assignees = []);
-      newItemDraftAssignees = [];
+      newItemDraftAssignees = []; newItemDraftWeights = {};
       saveState();
       renderAll();
       closeModal('groupModal');
@@ -1763,7 +1873,7 @@
       const newBill = createDefaultBill(title.trim() || 'Patungan Baru');
       appState.bills.unshift(newBill);
       appState.activeBillId = newBill.id;
-      newItemDraftAssignees = [];
+      newItemDraftAssignees = []; newItemDraftWeights = {};
       saveState();
       renderAll();
       showToast('Nota baru dibuat');
@@ -1771,7 +1881,7 @@
 
     function switchBill(billId) {
       appState.activeBillId = billId;
-      newItemDraftAssignees = [];
+      newItemDraftAssignees = []; newItemDraftWeights = {};
       saveState();
       renderAll();
       closeModal('historyModal');
@@ -1786,7 +1896,7 @@
       appState.bills = appState.bills.filter(b => b.id !== billId);
       if (appState.activeBillId === billId) {
         appState.activeBillId = appState.bills[0].id;
-        newItemDraftAssignees = [];
+        newItemDraftAssignees = []; newItemDraftWeights = {};
       }
       saveState();
       renderBillsHistory();
@@ -1848,7 +1958,7 @@
         lines.push(`*${m}*: ${formatRp(owed)}`);
         const items = calc.memberItems[m] || [];
         items.forEach(it => {
-          const splitNote = it.splitCount > 1 ? ` (bagi ${it.splitCount})` : '';
+          const splitNote = it.totalWeight > it.weight ? ` (${it.weight}/${it.totalWeight} porsi)` : '';
           lines.push(`  • ${it.name}${splitNote}: ${formatRp(it.share)}`);
         });
       });
@@ -1960,7 +2070,7 @@
           y += 26;
           ctx.fillStyle = '#64748b';
           ctx.font = '17px system-ui, sans-serif';
-          const label = `• ${it.name}${it.splitCount > 1 ? ` (1/${it.splitCount})` : ''}`;
+          const label = `• ${it.name}${it.totalWeight > it.weight ? ` (${it.weight}/${it.totalWeight})` : ''}`;
           ctx.fillText(label.slice(0, 42), padding + 14, y);
           const sStr = formatRp(it.share);
           const sw = ctx.measureText(sStr).width;
@@ -2140,14 +2250,20 @@
               </div>
               <div class="flex flex-wrap gap-1">
                 ${bill.members.map((m, mIdx) => {
-                  const active = assigned.includes(m);
+                  const wMap = getItemWeightsMap(it, bill.members);
+                  const w = Math.max(0, Number(wMap[m]) || 0);
+                  const active = w > 0;
                   return `
-                    <button type="button" onclick="toggleItemAssigneeByIdx('${it.id}', ${mIdx})"
-                      class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${active
-                        ? 'bg-emerald-600 text-white shadow-2xs'
-                        : 'bg-slate-200/70 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">
-                      ${escapeHtml(m)}
-                    </button>
+                    <div class="inline-flex items-center rounded-md overflow-hidden border transition-colors ${active
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                      : 'bg-slate-200/70 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-transparent'}">
+                      ${active ? `<button type="button" onclick="adjustItemWeightByIdx('${it.id}', ${mIdx}, -1)" title="Kurangi porsi" class="px-1.5 py-0.5 text-[11px] font-bold hover:bg-emerald-700 leading-none">−</button>` : ''}
+                      <button type="button" onclick="adjustItemWeightByIdx('${it.id}', ${mIdx}, 1)" title="Tap untuk +1 porsi"
+                        class="px-2 py-0.5 text-[11px] font-medium leading-none flex items-center gap-1">
+                        <span>${escapeHtml(m)}</span>
+                        ${active ? `<span class="text-[10px] font-black bg-white/25 px-1 rounded">x${w}</span>` : ''}
+                      </button>
+                    </div>
                   `;
                 }).join('')}
               </div>
@@ -2223,7 +2339,7 @@
               <div class="mt-1 space-y-0.5">
                 ${items.length === 0
                   ? '<p class="text-[11px] text-slate-400">Tidak ada item</p>'
-                  : items.map(it => `<p class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between"><span>• ${escapeHtml(it.name)}${it.splitCount > 1 ? ` (bagi ${it.splitCount})` : ''}</span><span>${formatRp(it.share)}</span></p>`).join('')
+                  : items.map(it => `<p class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between"><span>• ${escapeHtml(it.name)}${it.totalWeight > it.weight ? ` (${it.weight}/${it.totalWeight})` : ''}</span><span>${formatRp(it.share)}</span></p>`).join('')
                 }
               </div>
             </div>
