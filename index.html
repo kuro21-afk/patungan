@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.8.1 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v11.9 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.8.1) siap dipakai!</span>
+    <span>Versi baru Patungan (v11.9) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.8.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.9</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -347,24 +347,47 @@
     </section>
   </main>
 
-  <!-- MODAL 1: Info Rekening & E-Wallet -->
+  <!-- MODAL 1: Info Rekening & E-Wallet (Per Anggota + Utama) -->
   <div id="rekeningModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pop">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Info Rekening & E-Wallet</h3>
+        <div>
+          <h3 class="font-bold text-base">Info Rekening & E-Wallet</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis ditampilkan hanya untuk penerima transfer saat salin WA & cetak PNG.</p>
+        </div>
         <button type="button" onclick="closeModal('rekeningModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Otomatis dilampirkan di bagian bawah teks tagihan WhatsApp dan gambar struk PNG.</p>
-      <div class="space-y-2.5">
-        <input id="rekBankInput" type="text" placeholder="Bank / E-Wallet (cth: BCA / SeaBank / GoPay)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
-        <input id="rekNumberInput" type="text" placeholder="Nomor Rekening / No HP" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
-        <input id="rekNameInput" type="text" placeholder="Atas Nama (a.n.)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
-        <label class="flex items-center gap-2 text-xs font-medium pt-1">
-          <input id="rekIncludeCheck" type="checkbox" checked class="rounded text-emerald-600" />
-          <span>Sertakan info rekening saat bagikan tagihan</span>
-        </label>
+
+      <label class="flex items-center gap-2 text-xs font-medium">
+        <input id="rekIncludeCheck" type="checkbox" checked class="rounded text-emerald-600" />
+        <span>Sertakan info rekening saat bagikan tagihan</span>
+      </label>
+
+      <div class="overflow-y-auto flex-1 space-y-3 pr-0.5">
+        <!-- Rekening per Anggota -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Rekening per Anggota (Multi-Talangan)</h4>
+            <span class="text-[10px] text-slate-400">Tersimpan otomatis</span>
+          </div>
+          <div id="memberRekeningList" class="space-y-2"></div>
+        </div>
+
+        <!-- Rekening Utama / Bendahara (Fallback) -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div>
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rekening Utama / Cadangan</h4>
+            <p class="text-[10px] text-slate-400">Dipakai jika penerima transfer belum diisi rekening pribadinya.</p>
+          </div>
+          <div class="space-y-2">
+            <input id="rekBankInput" type="text" placeholder="Bank / E-Wallet (cth: BCA / SeaBank / GoPay)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+            <input id="rekNumberInput" type="text" placeholder="Nomor Rekening / No HP" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+            <input id="rekNameInput" type="text" placeholder="Atas Nama (a.n.)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+          </div>
+        </div>
       </div>
-      <button type="button" onclick="saveRekening()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan Rekening</button>
+
+      <button type="button" onclick="saveRekening()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm btn-press">Simpan Semua Rekening</button>
     </div>
   </div>
 
@@ -591,6 +614,7 @@
     const STORAGE_KEY = 'patungan_v11_state';
     const GROUPS_KEY = 'patungan_v11_groups';
     const REK_KEY = 'patungan_v11_rekening';
+    const MEMBER_REK_KEY = 'patungan_v11_member_rekening';
     const THEME_KEY = 'patungan_v11_theme';
 
     let appState = {
@@ -600,6 +624,7 @@
 
     let savedGroups = [];
     let rekeningInfo = { bank: '', number: '', name: '', include: true };
+    let memberRekeningMap = {}; // { "Ricky": { bank: "GOPAY", number: "0812...", name: "Ricky" } }
     let summaryTab = 'detail';
     let orderRecapTab = 'resto';
     let waitingWorker = null;
@@ -924,6 +949,10 @@
         if (r) rekeningInfo = r;
       } catch (e) {}
       try {
+        const mr = JSON.parse(localStorage.getItem(MEMBER_REK_KEY));
+        if (mr && typeof mr === 'object') memberRekeningMap = mr;
+      } catch (e) {}
+      try {
         const g = JSON.parse(localStorage.getItem(GROUPS_KEY));
         if (Array.isArray(g)) savedGroups = g;
       } catch (e) {}
@@ -1069,6 +1098,7 @@
         document.getElementById('rekNumberInput').value = rekeningInfo.number || '';
         document.getElementById('rekNameInput').value = rekeningInfo.name || '';
         document.getElementById('rekIncludeCheck').checked = rekeningInfo.include !== false;
+        renderMemberRekeningInputs();
       } else if (id === 'groupModal') {
         renderSavedGroups();
       } else if (id === 'historyModal') {
@@ -1704,7 +1734,53 @@
     }
 
     // ================= FASE 1: REKENING & GRUP FAVORIT =================
+    function renderMemberRekeningInputs() {
+      const bill = getActiveBill();
+      const listEl = document.getElementById('memberRekeningList');
+      if (!listEl) return;
+
+      listEl.innerHTML = bill.members.map((m, idx) => {
+        const key = m.trim().toLowerCase();
+        const info = memberRekeningMap[key] || { bank: '', number: '', name: '' };
+        const paidAmt = Number(bill.paidBy[m]) || 0;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${paidAmt > 0 ? 'border-emerald-300 dark:border-emerald-700' : 'border-slate-200/70 dark:border-slate-700/70'} space-y-1.5" data-rek-member-idx="${idx}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold truncate">${escapeHtml(m)}</span>
+              ${paidAmt > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 shrink-0">Talang ${formatRp(paidAmt)}</span>` : ''}
+            </div>
+            <div class="grid grid-cols-12 gap-1.5">
+              <input type="text" data-field="bank" value="${escapeHtml(info.bank || '')}" placeholder="Bank/EW"
+                class="col-span-4 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]" />
+              <input type="text" data-field="number" value="${escapeHtml(info.number || '')}" placeholder="No. Rek / HP"
+                class="col-span-5 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]" />
+              <input type="text" data-field="name" value="${escapeHtml(info.name || '')}" placeholder="a.n."
+                class="col-span-3 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function saveRekening() {
+      const bill = getActiveBill();
+      const rows = document.querySelectorAll('#memberRekeningList [data-rek-member-idx]');
+      rows.forEach(row => {
+        const idx = parseInt(row.getAttribute('data-rek-member-idx'), 10);
+        const m = bill.members[idx];
+        if (!m) return;
+        const key = m.trim().toLowerCase();
+        const bank = (row.querySelector('[data-field="bank"]')?.value || '').trim();
+        const number = (row.querySelector('[data-field="number"]')?.value || '').trim();
+        const name = (row.querySelector('[data-field="name"]')?.value || '').trim();
+        if (bank || number || name) {
+          memberRekeningMap[key] = { bank, number, name };
+        } else {
+          delete memberRekeningMap[key];
+        }
+      });
+      localStorage.setItem(MEMBER_REK_KEY, JSON.stringify(memberRekeningMap));
+
       rekeningInfo = {
         bank: document.getElementById('rekBankInput').value.trim(),
         number: document.getElementById('rekNumberInput').value.trim(),
@@ -1713,7 +1789,39 @@
       };
       localStorage.setItem(REK_KEY, JSON.stringify(rekeningInfo));
       closeModal('rekeningModal');
-      showToast('Info rekening disimpan');
+      showToast('Semua info rekening disimpan');
+    }
+
+    function getTransferRecipientAccounts(calc) {
+      if (!rekeningInfo.include) return [];
+      const recipients = [];
+      const seen = new Set();
+      (calc.transfers || []).forEach(t => {
+        const name = t.to;
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        const info = memberRekeningMap[name.trim().toLowerCase()];
+        if (info && (info.bank || info.number)) {
+          recipients.push({
+            member: name,
+            bank: info.bank || '',
+            number: info.number || '',
+            accountName: info.name || name
+          });
+        }
+      });
+
+      if (recipients.length > 0) return recipients;
+
+      if (rekeningInfo.bank || rekeningInfo.number) {
+        return [{
+          member: '',
+          bank: rekeningInfo.bank || '',
+          number: rekeningInfo.number || '',
+          accountName: rekeningInfo.name || ''
+        }];
+      }
+      return [];
     }
 
     function saveCurrentMembersAsGroup() {
@@ -1971,11 +2079,19 @@
         });
       }
 
-      if (rekeningInfo.include && (rekeningInfo.bank || rekeningInfo.number)) {
+      const recipientAccounts = getTransferRecipientAccounts(calc);
+      if (recipientAccounts.length > 0) {
         lines.push(`------------------------------`);
         lines.push(`*Transfer ke:*`);
-        lines.push(`${rekeningInfo.bank} ${rekeningInfo.number}`);
-        if (rekeningInfo.name) lines.push(`a.n. ${rekeningInfo.name}`);
+        recipientAccounts.forEach(acc => {
+          const bankNum = `${acc.bank} ${acc.number}`.trim();
+          const anPart = acc.accountName ? ` (a.n. ${acc.accountName})` : '';
+          if (acc.member) {
+            lines.push(`• *${acc.member}*: ${bankNum}${anPart}`);
+          } else {
+            lines.push(`• ${bankNum}${anPart}`);
+          }
+        });
       }
 
       return lines.join('\n');
@@ -2012,8 +2128,9 @@
 
       const width = 720;
       const padding = 44;
+      const recipientAccounts = getTransferRecipientAccounts(calc);
       let lineCount = 12 + bill.members.length * 2 + bill.items.length + calc.transfers.length;
-      if (rekeningInfo.include && rekeningInfo.number) lineCount += 4;
+      if (recipientAccounts.length > 0) lineCount += 2 + recipientAccounts.length * 2;
       const height = Math.max(640, 260 + lineCount * 34);
 
       canvas.width = width;
@@ -2107,17 +2224,26 @@
         });
       }
 
-      if (rekeningInfo.include && (rekeningInfo.bank || rekeningInfo.number)) {
-        y += 42;
+      if (recipientAccounts.length > 0) {
+        y += 38;
+        const boxHeight = 36 + recipientAccounts.length * 46;
         ctx.fillStyle = '#ecfdf5';
-        ctx.fillRect(padding, y, width - padding * 2, 74);
+        ctx.fillRect(padding, y, width - padding * 2, boxHeight);
         ctx.fillStyle = '#065f46';
         ctx.font = 'bold 17px system-ui, sans-serif';
-        ctx.fillText(`Transfer ke: ${rekeningInfo.bank} ${rekeningInfo.number}`, padding + 18, y + 30);
-        if (rekeningInfo.name) {
-          ctx.font = '16px system-ui, sans-serif';
-          ctx.fillText(`a.n. ${rekeningInfo.name}`, padding + 18, y + 54);
-        }
+        ctx.fillText('Transfer ke:', padding + 18, y + 26);
+        let ry = y + 50;
+        recipientAccounts.forEach(acc => {
+          const bankNum = `${acc.bank} ${acc.number}`.trim();
+          const line1 = acc.member ? `• ${acc.member}: ${bankNum}` : `• ${bankNum}`;
+          ctx.font = 'bold 16px system-ui, sans-serif';
+          ctx.fillText(line1, padding + 18, ry);
+          if (acc.accountName) {
+            ctx.font = '14px system-ui, sans-serif';
+            ctx.fillText(`a.n. ${acc.accountName}`, padding + 32, ry + 18);
+          }
+          ry += 46;
+        });
       }
 
       const link = document.createElement('a');
