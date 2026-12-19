@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.1 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.2 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.1) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.2) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.2</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -426,8 +426,8 @@
         <h3 class="font-bold text-base">Smart Paste Struk / GoFood / Grab</h3>
         <button type="button" onclick="closeModal('smartPasteModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Tempel teks salinan rincian pesanan dari GoFood, GrabFood, ShopeeFood, atau hasil salin teks foto struk (Google Lens).</p>
-      <textarea id="smartPasteTextarea" rows="6" placeholder="Tempel teks struk di sini...&#10;Contoh:&#10;2x Ayam Geprek Rp 36.000&#10;Es Teh Manis 8.000&#10;Biaya pengiriman 12.000&#10;Diskon promo -15.000" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none"></textarea>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Mendukung hitung cepat (+ − * /), kata kunci ongkir/biaya/parkir/diskon/disc, serta salinan OCR invoice GoFood (Google Lens).</p>
+      <textarea id="smartPasteTextarea" rows="7" placeholder="Tempel teks struk atau daftar menu di sini...&#10;Contoh:&#10;1x Paket A 25000&#10;1x Paket D 10000+1000&#10;Ongkir 15000&#10;Biaya / Parkir 2000&#10;Diskon / Disc 10000" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none"></textarea>
       <button type="button" onclick="runSmartPaste()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm btn-press">Ekstrak Otomatis ke Nota</button>
     </div>
   </div>
