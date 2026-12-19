@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.4 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.5 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.4) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.5) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.4</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.5</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -193,15 +193,16 @@
       </div>
 
       <!-- Form Tambah 1 Item -->
-      <div class="space-y-2">
+      <form onsubmit="event.preventDefault();handleMathInputCommit(document.getElementById('itemPriceInput'));addItem();" class="space-y-2">
         <div class="grid grid-cols-12 gap-2">
-          <input id="itemNameInput" type="text" placeholder="Nama menu / barang"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('itemQtyInput').focus();document.getElementById('itemQtyInput').select();}"
+          <input id="itemNameInput" type="text" enterkeyhint="next" placeholder="Nama menu / barang"
+            onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();const q=document.getElementById('itemQtyInput');q.focus();q.select();}"
             class="col-span-6 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="itemQtyInput" type="number" value="1" min="1" placeholder="Qty"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('itemPriceInput').focus();document.getElementById('itemPriceInput').select();}"
+          <input id="itemQtyInput" type="number" value="1" min="1" enterkeyhint="next" placeholder="Qty"
+            onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();const p=document.getElementById('itemPriceInput');p.focus();p.select();}"
             class="col-span-2 px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="itemPriceInput" type="text" inputmode="decimal" placeholder="Harga (bisa 10000+1000)" onblur="handleMathInputCommit(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();handleMathInputCommit(this);addItem();}"
+          <input id="itemPriceInput" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Harga (bisa 10000+1000)" onblur="handleMathInputCommit(this)"
+            onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();handleMathInputCommit(this);addItem();}"
             class="col-span-4 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
@@ -222,7 +223,7 @@
         <button type="button" onclick="addItem()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold tracking-wide shadow-sm btn-press">
           + Tambah Item ke Daftar
         </button>
-      </div>
+      </form>
 
       <!-- List Items -->
       <div id="itemsContainer" class="space-y-2.5 pt-1"></div>
