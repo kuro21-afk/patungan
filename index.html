@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v11.9 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.0 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -52,7 +52,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v11.9) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.0) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +66,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v11.9</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.0</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -199,7 +199,7 @@
             class="col-span-6 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <input id="itemQtyInput" type="number" value="1" min="1" placeholder="Qty"
             class="col-span-2 px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="itemPriceInput" type="number" placeholder="Harga satuan" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem();}"
+          <input id="itemPriceInput" type="text" inputmode="decimal" placeholder="Harga (bisa 10000+1000)" onblur="handleMathInputCommit(this)" onkeydown="if(event.key==='Enter'){handleMathInputCommit(this); addItem();}" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem();}"
             class="col-span-4 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
@@ -236,22 +236,22 @@
       <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label class="text-[11px] text-slate-500 dark:text-slate-400">Pajak / PB1 (%)</label>
-          <input id="taxPercentInput" type="number" step="0.01" placeholder="0" oninput="updateExtras()"
+          <input id="taxPercentInput" type="text" inputmode="decimal" onblur="handleMathInputCommit(this, updateExtras)" step="0.01" placeholder="0" oninput="updateExtras()"
             class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
           <label class="text-[11px] text-slate-500 dark:text-slate-400">Service (%)</label>
-          <input id="servicePercentInput" type="number" step="0.01" placeholder="0" oninput="updateExtras()"
+          <input id="servicePercentInput" type="text" inputmode="decimal" onblur="handleMathInputCommit(this, updateExtras)" step="0.01" placeholder="0" oninput="updateExtras()"
             class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
           <label class="text-[11px] text-slate-500 dark:text-slate-400">Ongkir / Biaya Lain (Rp)</label>
-          <input id="deliveryFeeInput" type="number" placeholder="0" oninput="updateExtras()"
+          <input id="deliveryFeeInput" type="text" inputmode="decimal" onblur="handleMathInputCommit(this, updateExtras)" placeholder="0" oninput="updateExtras()"
             class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
           <label class="text-[11px] text-slate-500 dark:text-slate-400">Total Diskon / Promo (Rp)</label>
-          <input id="discountInput" type="number" placeholder="0" oninput="updateExtras()"
+          <input id="discountInput" type="text" inputmode="decimal" onblur="handleMathInputCommit(this, updateExtras)" placeholder="0" oninput="updateExtras()"
             class="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div class="col-span-2">
@@ -518,7 +518,7 @@
           </div>
           <div>
             <label class="text-xs text-slate-500 dark:text-slate-400">Harga Satuan (Rp)</label>
-            <input id="editItemPriceInput" type="number" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedItem();}"
+            <input id="editItemPriceInput" type="text" inputmode="decimal" onblur="handleMathInputCommit(this)" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedItem();}"
               class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
@@ -1014,6 +1014,53 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function evalSimpleMath(expr) {
+      if (expr === null || expr === undefined) return NaN;
+      let s = String(expr).trim();
+      if (!s) return NaN;
+
+      // Remove Rp prefix and spaces
+      s = s.replace(/rp\.?/gi, '').replace(/\s+/g, '');
+      // Convert multiplication symbol x / X / × to *
+      s = s.replace(/[xX×]/g, '*').replace(/÷/g, '/');
+
+      // Normalize Indonesian thousand dots (e.g., 15.000 -> 15000)
+      s = s.replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2');
+      s = s.replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2');
+      // Convert decimal comma to dot if remaining
+      s = s.replace(/,/g, '.');
+
+      // Allow only digits, operators, decimal point, and parentheses
+      if (!/^[0-9+\-*/().]+$/.test(s)) return NaN;
+
+      try {
+        const result = Function('"use strict"; return (' + s + ')')();
+        if (typeof result === 'number' && Number.isFinite(result)) {
+          return result;
+        }
+      } catch (e) {
+        return NaN;
+      }
+      return NaN;
+    }
+
+    function parseNumInput(val) {
+      const res = evalSimpleMath(val);
+      return Number.isFinite(res) ? res : 0;
+    }
+
+    function handleMathInputCommit(el, callback) {
+      if (!el) return;
+      const raw = String(el.value || '').trim();
+      if (/[+\-*/xX×÷()]/.test(raw)) {
+        const val = evalSimpleMath(raw);
+        if (Number.isFinite(val)) {
+          el.value = Math.round(val);
+        }
+      }
+      if (typeof callback === 'function') callback(el.value);
     }
 
     function formatRp(num) {
@@ -1577,7 +1624,7 @@
 
       const name = nameEl.value.trim() || 'Item';
       const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
-      const price = Math.max(0, parseFloat(priceEl.value) || 0);
+      const price = Math.max(0, Math.round(parseNumInput(priceEl.value)));
 
       if (price <= 0) {
         showToast('Masukkan harga item terlebih dahulu');
@@ -1632,7 +1679,7 @@
 
       const newName = document.getElementById('editItemNameInput').value.trim();
       const newQty = Math.max(1, parseInt(document.getElementById('editItemQtyInput').value, 10) || 1);
-      const newPrice = Math.max(0, parseFloat(document.getElementById('editItemPriceInput').value) || 0);
+      const newPrice = Math.max(0, Math.round(parseNumInput(document.getElementById('editItemPriceInput').value)));
 
       if (!newName) {
         showToast('Nama menu tidak boleh kosong');
@@ -1698,10 +1745,10 @@
 
     function updateExtras() {
       const bill = getActiveBill();
-      bill.taxPercent = parseFloat(document.getElementById('taxPercentInput').value) || 0;
-      bill.servicePercent = parseFloat(document.getElementById('servicePercentInput').value) || 0;
-      bill.deliveryFee = parseFloat(document.getElementById('deliveryFeeInput').value) || 0;
-      bill.discount = parseFloat(document.getElementById('discountInput').value) || 0;
+      bill.taxPercent = parseNumInput(document.getElementById('taxPercentInput').value) || 0;
+      bill.servicePercent = parseNumInput(document.getElementById('servicePercentInput').value) || 0;
+      bill.deliveryFee = Math.round(parseNumInput(document.getElementById('deliveryFeeInput').value)) || 0;
+      bill.discount = Math.round(parseNumInput(document.getElementById('discountInput').value)) || 0;
       bill.roundStep = parseInt(document.getElementById('roundStepSelect').value, 10) || 0;
       saveState();
       renderSummaryAndTalangan();
@@ -1711,7 +1758,7 @@
       const bill = getActiveBill();
       const member = bill.members[memberIdx];
       if (!member) return;
-      bill.paidBy[member] = Math.max(0, parseFloat(val) || 0);
+      bill.paidBy[member] = Math.max(0, Math.round(parseNumInput(val)));
       saveState();
       renderSummaryAndTalangan();
     }
@@ -1900,14 +1947,110 @@
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let addedCount = 0;
 
+      // Deteksi mode OCR GoFood (baris terpisah antara nama menu dan @Rp...)
+      const isGoFoodOcr = smartMode &&
+        lines.some(l => /^@\s*rp\.?\s*[0-9.,]+/i.test(l)) &&
+        lines.some(l => /rincian transaksi|total pembayaran|biaya penanganan/i.test(l));
+
+      if (isGoFoodOcr) {
+        // Kumpulkan blok item (baris yang dimulai angka qty + nama menu, tidak mengandung Rp)
+        const pendingNames = [];
+        const pendingPrices = [];
+        const pendingExtrasLabels = [];
+        const pendingExtrasPrices = [];
+        let section = 'items'; // 'items' | 'extras' | 'done'
+
+        for (const line of lines) {
+          const lower = line.toLowerCase();
+          if (lower.includes('tanpa alat makan') || lower.includes('makasih udah')) continue;
+          if (lower.includes('detail pengantaran') || lower.includes('bantuan') || lower.includes('laporkan masalah')) {
+            section = 'done';
+            continue;
+          }
+          if (section === 'done') continue;
+
+          if (/^total\s*harga$/i.test(line) || /^biaya\s+penanganan/i.test(lower) || /^diskon/i.test(lower) || /^disc\b/i.test(lower) || /^total\s*pembayaran/i.test(lower)) {
+            section = 'extras';
+            pendingExtrasLabels.push(lower);
+            continue;
+          }
+
+          if (section === 'items') {
+            // Baris harga item GoFood: "@Rp25.000 Rp25.000"
+            const atMatch = line.match(/^@\s*rp\.?\s*([0-9.,]+)/i);
+            if (atMatch) {
+              const unitP = Math.round(evalSimpleMath(atMatch[1]) || 0);
+              if (unitP > 0) pendingPrices.push(unitP);
+              continue;
+            }
+            // Abaikan baris header/angka standalone di atas
+            if (/^(total dibayar|rincian transaksi)$/i.test(line)) continue;
+            if (/^-?\s*rp\.?\s*[0-9.,]+$/i.test(line)) continue;
+
+            // Baris nama menu (cth: "1 Nasi + Rendang + ...")
+            const mItem = line.match(/^(\d+)\s+(.+)$/);
+            if (mItem && !/rp\.?\s*\d/i.test(line)) {
+              pendingNames.push({ qty: Math.max(1, parseInt(mItem[1], 10)), name: mItem[2].trim() });
+            }
+          } else if (section === 'extras') {
+            const pMatch = line.match(/^(-?)\s*rp\.?\s*([0-9.,]+)$/i);
+            if (pMatch) {
+              const val = Math.round(evalSimpleMath(pMatch[2]) || 0);
+              pendingExtrasPrices.push({ neg: pMatch[1] === '-', val });
+            }
+          }
+        }
+
+        // Pasangkan nama menu dan harga berdasarkan urutan
+        const pairCount = Math.min(pendingNames.length, pendingPrices.length);
+        for (let i = 0; i < pairCount; i++) {
+          bill.items.push({
+            id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: pendingNames[i].name,
+            qty: pendingNames[i].qty,
+            price: pendingPrices[i],
+            assignees: [],
+            weights: {}
+          });
+          addedCount++;
+        }
+
+        // Pasangkan label ekstra (ongkir / diskon) dengan nominalnya
+        const extCount = Math.min(pendingExtrasLabels.length, pendingExtrasPrices.length);
+        for (let i = 0; i < extCount; i++) {
+          const lbl = pendingExtrasLabels[i];
+          const amtObj = pendingExtrasPrices[i];
+          if (lbl.includes('total harga') || lbl.includes('total pembayaran')) continue;
+          if (amtObj.neg || lbl.includes('diskon') || lbl.includes('disc') || lbl.includes('promo') || lbl.includes('voucher')) {
+            bill.discount = (Number(bill.discount) || 0) + amtObj.val;
+            addedCount++;
+          } else if (lbl.includes('biaya') || lbl.includes('ongkir') || lbl.includes('pengiriman') || lbl.includes('parkir') || lbl.includes('pajak') || lbl.includes('pb1')) {
+            bill.deliveryFee = (Number(bill.deliveryFee) || 0) + amtObj.val;
+            addedCount++;
+          }
+        }
+
+        if (addedCount > 0) {
+          saveState();
+          renderAll();
+          showToast(`OCR GoFood: ${addedCount} baris berhasil diproses!`);
+          return;
+        }
+      }
+
+      // Mode standar (Contoh 1: mendukung ekspresi kalkulasi seperti 10000+1000, ongkir, biaya, parkir, diskon, disc)
       lines.forEach(line => {
         const lower = line.toLowerCase();
-        const priceMatch = line.match(/(-?\s*(?:rp\.?\s*)?[0-9]{1,3}(?:[.,][0-9]{3})+|-?\s*(?:rp\.?\s*)?[0-9]{3,})$/i);
+
+        // Tangkap angka / ekspresi matematika di akhir baris (cth: 10000+1000, 15.000, -10000, Rp25.000)
+        const priceMatch = line.match(/(-?\s*(?:rp\.?\s*)?[0-9][0-9.,]*(?:\s*[+\-*/xX×÷]\s*(?:rp\.?\s*)?[0-9][0-9.,]*)+|-?\s*(?:rp\.?\s*)?[0-9]{1,3}(?:[.,][0-9]{3})+|-?\s*(?:rp\.?\s*)?[0-9]{3,})$/i);
         if (!priceMatch) return;
 
-        const rawNum = priceMatch[1].replace(/[^0-9-]/g, '');
-        const val = Math.abs(parseInt(rawNum, 10) || 0);
-        const isNegative = rawNum.includes('-') || lower.includes('diskon') || lower.includes('promo') || lower.includes('voucher');
+        const exprRaw = priceMatch[1].trim();
+        const isNegativeExpr = /^\s*-/.test(exprRaw);
+        const evaluated = evalSimpleMath(exprRaw.replace(/^\s*-/, ''));
+        if (!Number.isFinite(evaluated)) return;
+        const val = Math.abs(Math.round(evaluated));
 
         let label = line.slice(0, priceMatch.index).trim();
         let qty = 1;
@@ -1920,12 +2063,17 @@
 
         if (smartMode) {
           if (lower.includes('subtotal') || lower.includes('total pembayaran') || lower.includes('grand total')) return;
-          if (isNegative) {
+
+          const isDisc = isNegativeExpr || lower.includes('diskon') || /\bdisc\b/.test(lower) || lower.includes('promo') || lower.includes('voucher');
+          if (isDisc) {
             bill.discount = (Number(bill.discount) || 0) + val;
             addedCount++;
             return;
           }
-          if (lower.includes('ongkir') || lower.includes('pengiriman') || lower.includes('delivery') || lower.includes('biaya layanan') || lower.includes('biaya aplikasi') || lower.includes('pajak') || lower.includes('pb1')) {
+
+          const isFee = lower.includes('ongkir') || lower.includes('pengiriman') || lower.includes('delivery') ||
+                        lower.includes('biaya') || lower.includes('parkir') || lower.includes('pajak') || lower.includes('pb1');
+          if (isFee) {
             bill.deliveryFee = (Number(bill.deliveryFee) || 0) + val;
             addedCount++;
             return;
@@ -1933,13 +2081,14 @@
         }
 
         if (val > 0 && label) {
-          const unitPrice = (qty > 1 && smartMode) ? Math.round(val / qty) : val;
+          const unitPrice = (qty > 1 && smartMode && !/[+\-*/xX×÷]/.test(exprRaw)) ? Math.round(val / qty) : val;
           bill.items.push({
             id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: label,
             qty,
             price: unitPrice,
-            assignees: []
+            assignees: [],
+            weights: {}
           });
           addedCount++;
         }
