@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.6 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.7 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
+  <script src="./libs/tesseract/tesseract.min.js"></script>
   <script>
     if (typeof tailwind !== 'undefined') {
       tailwind.config = {
@@ -52,7 +53,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.6) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.7) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -66,7 +67,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.6</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.7</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -435,18 +436,49 @@
     </div>
   </div>
 
-  <!-- MODAL 5: Foto / Crop Struk Referensi -->
+  <!-- MODAL 5: Foto Struk / Menu + OCR Offline (Tesseract Lokal) -->
   <div id="scanModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Foto Struk Referensi (Offline)</h3>
+        <div>
+          <h3 class="font-bold text-base">Foto Struk / Menu (Offline OCR)</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Baca teks otomatis dari foto struk / GoFood offline atau sematkan sebagai referensi.</p>
+        </div>
         <button type="button" onclick="closeModal('scanModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Unggah foto struk untuk ditampilkan di atas layar saat menyalin angka agar tidak perlu bolak-balik galeri.</p>
+
       <input id="receiptImageInput" type="file" accept="image/*" onchange="previewReceiptPhoto(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700" />
-      <div id="receiptPreviewWrapper" class="hidden space-y-2">
-        <img id="receiptPreviewImg" class="w-full max-h-64 object-contain rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950" />
-        <button type="button" onclick="pinReceiptOverlay()" class="w-full py-2 rounded-xl bg-amber-600 text-white font-bold text-xs btn-press">Sematkan di Atas Layar</button>
+
+      <div id="receiptPreviewWrapper" class="hidden space-y-2.5">
+        <img id="receiptPreviewImg" class="w-full max-h-56 object-contain rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950" />
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="pinReceiptOverlay()" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs btn-press">Sematkan di Atas</button>
+          <button type="button" id="btnRunReceiptOcr" onclick="runReceiptOCR()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs btn-press">Baca Teks (OCR)</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 text-[11px] bg-slate-100 dark:bg-slate-800/80 px-2.5 py-2 rounded-xl">
+          <label class="font-semibold text-slate-600 dark:text-slate-300 shrink-0">Format:</label>
+          <select id="ocrFormatSelect" class="flex-1 bg-transparent font-bold text-slate-800 dark:text-slate-100 focus:outline-none">
+            <option value="auto">Otomatis (GoFood / Retail)</option>
+            <option value="gofood">Invoice GoFood</option>
+            <option value="retail">Struk Retail / Alfamart</option>
+          </select>
+        </div>
+
+        <p id="receiptOcrStatus" class="hidden text-[11px] font-medium text-emerald-600 dark:text-emerald-400 text-center py-1"></p>
+
+        <div id="receiptOcrResultBox" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Hasil Konversi (bisa diedit):</span>
+            <button type="button" onclick="copyOcrOutput()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 hover:text-emerald-600">Salin Teks</button>
+          </div>
+          <textarea id="receiptOcrOutput" rows="5" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="sendOcrToSmartPaste()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs btn-press">Kirim ke Smart Paste</button>
+            <button type="button" onclick="applyOcrDirectlyToBill()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs btn-press">Masukkan ke Nota</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2106,9 +2138,12 @@
       }
     }
 
+    let selectedReceiptFile = null;
+
     function previewReceiptPhoto(event) {
       const file = event.target.files[0];
       if (!file) return;
+      selectedReceiptFile = file;
       const reader = new FileReader();
       reader.onload = e => {
         document.getElementById('receiptPreviewImg').src = e.target.result;
@@ -2116,6 +2151,189 @@
         document.getElementById('receiptPreviewWrapper').classList.remove('hidden');
       };
       reader.readAsDataURL(file);
+    }
+
+    function ksParseNum(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^\d]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function convertOcrRawText(rawText, mode = 'auto') {
+      const text = String(rawText || '').trim();
+      if (!text) return '';
+
+      let detected = mode;
+      if (mode === 'auto') {
+        detected = /@?\s*Rp\s*[\d.,]+|rincian\s+transaksi|biaya\s+penanganan/i.test(text)
+          ? 'gofood'
+          : 'retail';
+      }
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      const fees = [];
+      const discounts = [];
+
+      if (detected === 'gofood') {
+        let inSection = false;
+        const hasSectionHeader = lines.some(l => /rincian\s+transaksi/i.test(l));
+        const skipRe = /^(tanpa alat makan|total harga|total pembayaran|bayar pakai|detail pengantaran|makasih|id transaksi|hai\s)/i;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/rincian\s+transaksi/i.test(line)) { inSection = true; continue; }
+          if (/^detail\s+pengantaran/i.test(line)) break;
+          if (hasSectionHeader && !inSection) continue;
+
+          if (/biaya|pengiriman|ongkir|layanan|penanganan/i.test(line)) {
+            const m = line.match(/Rp\s*([\d.,]+)/i) || line.match(/([\d.,]+)\s*$/);
+            if (m) {
+              const val = ksParseNum(m[1]);
+              if (val > 0) fees.push({ label: 'Ongkir', amount: val });
+            }
+            continue;
+          }
+          if (/diskon|disc|promo|voucher|potongan/i.test(line)) {
+            const m = line.match(/-?\s*Rp\s*([\d.,]+)/i) || line.match(/-?\s*([\d.,]+)\s*$/);
+            if (m) {
+              const val = ksParseNum(m[1]);
+              if (val > 0) discounts.push({ label: 'Diskon', amount: val });
+            }
+            continue;
+          }
+          if (skipRe.test(line)) continue;
+
+          const itemMatch = line.match(/^(\d+)\s+(.+?)\s+@?\s*Rp\s*([\d.,]+)\s+Rp\s*([\d.,]+)$/i);
+          if (itemMatch) {
+            items.push({
+              qty: parseInt(itemMatch[1], 10),
+              name: itemMatch[2].trim(),
+              unit: ksParseNum(itemMatch[3]),
+              total: ksParseNum(itemMatch[4])
+            });
+            continue;
+          }
+          if (items.length > 0 && !/Rp\s*[\d.,]+/i.test(line) && !/^\d+\s/.test(line) && !/^[A-Za-z\s]+\s+[\d.,]+$/.test(line)) {
+            items[items.length - 1].name += ' ' + line;
+          }
+        }
+      } else {
+        let foundTotalDisc = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/^total\s+disc/i.test(line)) {
+            const m = line.match(/([\d.,]+)\s*$/);
+            if (m) foundTotalDisc = ksParseNum(m[1]);
+            continue;
+          }
+          if (/^(total\s+item|total\s+belanja|qris|tunai|kembalian|ppn|dpp|tgl\.|member|a-poin|struk|bon\s)/i.test(line)) continue;
+          if (/^(disc\.?|diskon)\s*-?\s*([\d.,]+)/i.test(line)) {
+            const m = line.match(/([\d.,]+)\s*$/);
+            if (m) discounts.push({ label: 'Diskon', amount: ksParseNum(m[1]) });
+            continue;
+          }
+          if (/^(ongkir|biaya|parkir)/i.test(line)) {
+            const m = line.match(/([\d.,]+)\s*$/);
+            if (m) fees.push({ label: /ongkir/i.test(line) ? 'Ongkir' : 'Biaya', amount: ksParseNum(m[1]) });
+            continue;
+          }
+          const m = line.match(/^(.+?)\s+(\d+)\s+([\d.,]+)\s+([\d.,]+)$/);
+          if (m) {
+            const qty = parseInt(m[2], 10);
+            const unit = ksParseNum(m[3]);
+            const total = ksParseNum(m[4]);
+            if (qty > 0 && total > 0) {
+              items.push({ qty, name: m[1].trim(), unit, total });
+            }
+          }
+        }
+        if (foundTotalDisc > 0) {
+          discounts.length = 0;
+          discounts.push({ label: 'Diskon', amount: foundTotalDisc });
+        }
+      }
+
+      const out = [];
+      items.forEach(it => out.push(`${it.qty}x ${it.name} ${it.unit || it.total}`));
+      fees.forEach(f => out.push(`${f.label} ${f.amount}`));
+      const totalDisc = discounts.reduce((s, d) => s + d.amount, 0);
+      if (totalDisc > 0) out.push(`Diskon ${totalDisc}`);
+      return out.length > 0 ? out.join('\n') : text;
+    }
+
+    async function runReceiptOCR() {
+      if (!selectedReceiptFile) {
+        showToast('Pilih foto struk terlebih dahulu');
+        return;
+      }
+      const statusEl = document.getElementById('receiptOcrStatus');
+      const btn = document.getElementById('btnRunReceiptOcr');
+      const resultBox = document.getElementById('receiptOcrResultBox');
+      const outputEl = document.getElementById('receiptOcrOutput');
+
+      if (typeof Tesseract === 'undefined') {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'Library Tesseract lokal tidak ditemukan di ./libs/tesseract/';
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'Memuat engine OCR lokal...';
+
+      let worker = null;
+      try {
+        worker = await Tesseract.createWorker('ind', 1, {
+          workerPath: './libs/tesseract/worker.min.js',
+          corePath: './libs/tesseract',
+          langPath: './libs/tesseract/lang-data',
+          gzip: true,
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              statusEl.textContent = `Membaca teks struk... ${pct}%`;
+            }
+          }
+        });
+
+        const { data: { text } } = await worker.recognize(selectedReceiptFile);
+        const mode = document.getElementById('ocrFormatSelect').value || 'auto';
+        const formatted = convertOcrRawText(text, mode);
+        outputEl.value = formatted;
+        resultBox.classList.remove('hidden');
+        statusEl.textContent = 'Selesai membaca struk! Periksa hasil di bawah.';
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Gagal membaca gambar. Pastikan folder ./libs/tesseract/ sudah terunggah lengkap di GitHub Pages.';
+      } finally {
+        if (worker) {
+          try { await worker.terminate(); } catch (e) {}
+        }
+        btn.disabled = false;
+      }
+    }
+
+    function copyOcrOutput() {
+      const val = document.getElementById('receiptOcrOutput').value;
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => showToast('Hasil OCR disalin!')).catch(() => showToast('Gagal menyalin'));
+    }
+
+    function sendOcrToSmartPaste() {
+      const val = document.getElementById('receiptOcrOutput').value;
+      if (!val.trim()) return;
+      closeModal('scanModal');
+      openModal('smartPasteModal');
+      document.getElementById('smartPasteTextarea').value = val;
+      showToast('Hasil OCR dikirim ke Smart Paste');
+    }
+
+    function applyOcrDirectlyToBill() {
+      const val = document.getElementById('receiptOcrOutput').value;
+      if (!val.trim()) return;
+      parseLinesToItems(val, true);
+      closeModal('scanModal');
     }
 
     function pinReceiptOverlay() {

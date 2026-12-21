@@ -1,10 +1,17 @@
-const CACHE_NAME = 'patungan-v12.6';
+const CACHE_NAME = 'patungan-v12.7';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './tailwind.js',
-  './lz-string.min.js'
+  './lz-string.min.js',
+  './libs/tesseract/tesseract.min.js',
+  './libs/tesseract/worker.min.js',
+  './libs/tesseract/tesseract-core.wasm.js',
+  './libs/tesseract/tesseract-core.wasm',
+  './libs/tesseract/tesseract-core-simd.wasm.js',
+  './libs/tesseract/tesseract-core-simd.wasm',
+  './libs/tesseract/lang-data/ind.traineddata.gz'
 ];
 
 self.addEventListener('install', (event) => {
