@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.7.2 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.7.3 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -53,7 +53,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.7.2) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.7.3) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -67,7 +67,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.7.2</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.7.3</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -2116,7 +2116,7 @@
         }
 
         if (val > 0 && label) {
-          const unitPrice = (qty > 1 && smartMode && !/[+\-*/xX×÷]/.test(exprRaw)) ? Math.round(val / qty) : val;
+          const unitPrice = val;
           bill.items.push({
             id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: label,
@@ -2244,7 +2244,12 @@
             const unit = ksParseNum(m[3]);
             const total = ksParseNum(m[4]);
             if (qty > 0 && total > 0) {
-              items.push({ qty, name: m[1].trim(), unit, total });
+              // Koreksi OCR jika angka rapat (mis. 11,100 terbaca 1100)
+              let fixedUnit = unit;
+              if (Math.abs(qty * unit - total) > 1 && total % qty === 0) {
+                fixedUnit = Math.round(total / qty);
+              }
+              items.push({ qty, name: m[1].trim(), unit: fixedUnit, total });
             }
           }
         }
