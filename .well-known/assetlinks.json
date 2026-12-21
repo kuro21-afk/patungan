@@ -1,12 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "io.github.kuro21_afk.twa",
-      "sha256_cert_fingerprints": [
-        "7F:44:35:DE:F2:C3:C0:52:24:BA:0B:D9:28:F9:36:FE:79:44:DA:D9:75:93:AF:1A:6F:E8:DB:37:F7:78:39:3A"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.patungan.app",
+        "sha256_cert_fingerprints": ["BA:0B:F8:4F:A8:35:F3:A4:40:38:3E:24:D4:9B:E3:2F:76:C8:6E:F6:1B:5D:84:7A:8D:2A:2F:12:2F:D5:DF:17"]
+      }
+    }]
