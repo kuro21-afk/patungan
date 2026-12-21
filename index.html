@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.7 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.7.1 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./tailwind.js"></script>
   <script src="./lz-string.min.js"></script>
@@ -53,7 +53,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.7) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.7.1) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -67,7 +67,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.7</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.7.1</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -2284,10 +2284,12 @@
 
       let worker = null;
       try {
+        const baseUrl = new URL('./libs/tesseract/', window.location.href).href;
         worker = await Tesseract.createWorker('ind', 1, {
-          workerPath: './libs/tesseract/worker.min.js',
-          corePath: './libs/tesseract',
-          langPath: './libs/tesseract/lang-data',
+          workerPath: baseUrl + 'worker.min.js',
+          corePath: baseUrl,
+          langPath: baseUrl + 'lang-data',
+          workerBlobURL: false,
           gzip: true,
           logger: (m) => {
             if (m.status === 'recognizing text') {
@@ -2305,7 +2307,8 @@
         statusEl.textContent = 'Selesai membaca struk! Periksa hasil di bawah.';
       } catch (err) {
         console.error(err);
-        statusEl.textContent = 'Gagal membaca gambar. Pastikan folder ./libs/tesseract/ sudah terunggah lengkap di GitHub Pages.';
+        const errMsg = (err && (err.message || String(err))) || 'Unknown error';
+        statusEl.innerHTML = 'Gagal membaca gambar.<br><span class="text-red-400 break-all">Detail: ' + String(errMsg).replace(/</g, '&lt;') + '</span>';
       } finally {
         if (worker) {
           try { await worker.terminate(); } catch (e) {}
