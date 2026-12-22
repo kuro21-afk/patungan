@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.9 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v13.0 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
@@ -55,7 +55,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.9) siap dipakai!</span>
+    <span>Versi baru Patungan (v13.0) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -67,7 +67,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.9</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v13.0</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -145,7 +145,7 @@
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="openModal('smartPasteModal')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 text-xs font-semibold btn-press">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          <span>Smart Paste Teks</span>
+          <span>Tambah Cepat / Teks</span>
         </button>
         <button type="button" onclick="openModal('scanModal')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 text-xs font-semibold btn-press">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -422,11 +422,11 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Smart Paste Teks Struk / Ojol -->
+  <!-- MODAL 4: Tambah Cepat / Teks Struk / Ojol -->
   <div id="smartPasteModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Smart Paste Struk / GoFood / Grab</h3>
+        <h3 class="font-bold text-base">Tambah Cepat / Teks (Struk &amp; GoFood)</h3>
         <button type="button" onclick="closeModal('smartPasteModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Mendukung hitung cepat (+ − * /), kata kunci ongkir/biaya/parkir/diskon/disc, serta salinan OCR invoice GoFood (Google Lens).</p>
@@ -474,7 +474,7 @@
           </div>
           <textarea id="receiptOcrOutput" rows="5" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="sendOcrToSmartPaste()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs btn-press">Kirim ke Smart Paste</button>
+            <button type="button" onclick="sendOcrToSmartPaste()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs btn-press">Kirim ke Tambah Cepat</button>
             <button type="button" onclick="applyOcrDirectlyToBill()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs btn-press">Masukkan ke Nota</button>
           </div>
         </div>
@@ -2333,7 +2333,7 @@
       closeModal('scanModal');
       openModal('smartPasteModal');
       document.getElementById('smartPasteTextarea').value = val;
-      showToast('Hasil OCR dikirim ke Smart Paste');
+      showToast('Hasil OCR dikirim ke Tambah Cepat / Teks');
     }
 
     function applyOcrDirectlyToBill() {
@@ -2723,7 +2723,7 @@
       // Render Items
       const itemsEl = document.getElementById('itemsContainer');
       if (bill.items.length === 0) {
-        itemsEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada item pesanan. Tambahkan di atas atau gunakan Smart Paste.</p>';
+        itemsEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada item pesanan. Tambahkan di atas atau gunakan Tambah Cepat / Teks.</p>';
       } else if (filteredItems.length === 0) {
         itemsEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Tidak ada item yang cocok dengan pencarian / filter saat ini.</p>';
       } else {
@@ -3028,8 +3028,8 @@
         </div>
 
         <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/70 space-y-1">
-          <p class="font-bold text-indigo-700 dark:text-indigo-300">4. Smart Paste &amp; Foto Struk / Menu (OCR Offline)</p>
-          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Gunakan <b>Smart Paste Teks</b> untuk menempel rincian menu, ongkir, biaya, parkir, diskon, atau teks OCR GoFood. Gunakan <b>Foto Struk / Menu</b> untuk membaca teks otomatis secara offline atau menyematkan foto sebagai <b>Referensi Struk</b> di atas layar.</p>
+          <p class="font-bold text-indigo-700 dark:text-indigo-300">4. Tambah Cepat / Teks &amp; Foto Struk / Menu (OCR Offline)</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Gunakan <b>Tambah Cepat / Teks</b> untuk menempel rincian menu, ongkir, biaya, parkir, diskon, atau teks OCR GoFood. Gunakan <b>Foto Struk / Menu</b> untuk membaca teks otomatis secara offline atau menyematkan foto sebagai <b>Referensi Struk</b> di atas layar.</p>
         </div>
 
         <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/70 space-y-1">
