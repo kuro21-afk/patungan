@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.8 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.9 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
@@ -55,7 +55,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.8) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.9) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -63,13 +63,11 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-base shadow-sm shrink-0">
-          P
-        </div>
+        <img src="./icon-512.png" alt="Patungan" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.8</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.9</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -80,10 +78,6 @@
         <button type="button" onclick="openModal('tutorialModal')" title="Panduan / Tutorial Penggunaan" class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 hover:bg-amber-100 dark:hover:bg-amber-900 btn-press">
           <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </button>
-        <button type="button" onclick="openModal('importLinkModal')" title="Impor Link Share / Kode #data=" class="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80 hover:bg-sky-100 dark:hover:bg-sky-900 btn-press">
-          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        </button>
-
         <button type="button" onclick="openModal('historyModal')" title="Riwayat Multi-Tagihan" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 btn-press relative">
           <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
           <span id="historyBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center pointer-events-none">1</span>

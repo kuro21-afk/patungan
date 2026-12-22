@@ -1,8 +1,9 @@
-const CACHE_NAME = 'patungan-v12.8';
+const CACHE_NAME = 'patungan-v12.9';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-512.png',
   './tailwind.js',
   './lz-string.min.js',
   './libs/tesseract/tesseract.min.js',
