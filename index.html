@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Patungan v12.7.4 — Split Bill & Kalkulator Patungan</title>
+  <title>Patungan v12.8 — Split Bill & Kalkulator Patungan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
@@ -55,7 +55,7 @@
 
   <!-- Update Banner SW -->
   <div id="swUpdateBanner" class="hidden fixed top-0 inset-x-0 z-50 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex items-center justify-between text-xs font-medium animate-pop">
-    <span>Versi baru Patungan (v12.7.4) siap dipakai!</span>
+    <span>Versi baru Patungan (v12.8) siap dipakai!</span>
     <button type="button" onclick="applySwUpdate()" class="bg-white text-indigo-700 px-3 py-1 rounded-full font-bold shadow-sm btn-press">Perbarui</button>
   </div>
 
@@ -69,7 +69,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base tracking-tight truncate">Patungan</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.7.4</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">v12.8</span>
           </div>
           <p id="activeBillSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tagihan Aktif</p>
         </div>
@@ -77,6 +77,9 @@
 
       <!-- Header Actions -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openModal('tutorialModal')" title="Panduan / Tutorial Penggunaan" class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 hover:bg-amber-100 dark:hover:bg-amber-900 btn-press">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </button>
         <button type="button" onclick="openModal('importLinkModal')" title="Impor Link Share / Kode #data=" class="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80 hover:bg-sky-100 dark:hover:bg-sky-900 btn-press">
           <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         </button>
@@ -2904,9 +2907,156 @@
       });
     }
 
+
+    // ================= FIRST-TIME INSTALL PROMPT (ANDROID PWA) =================
+    const INSTALL_DISMISS_KEY = 'patungan_v12_install_dismissed';
+    let deferredInstallPrompt = null;
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isAndroidBrowser() {
+      return /android/i.test(navigator.userAgent || '');
+    }
+
+    function showInstallBannerIfNeeded(hasNativePrompt = false) {
+      if (isStandaloneMode()) return;
+      if (localStorage.getItem(INSTALL_DISMISS_KEY) === '1') return;
+      if (!isAndroidBrowser() && !hasNativePrompt) return;
+
+      const banner = document.getElementById('installPwaBanner');
+      const desc = document.getElementById('installPwaDesc');
+      const btn = document.getElementById('btnInstallPwaAction');
+      if (!banner) return;
+
+      if (hasNativePrompt) {
+        desc.textContent = 'Akses lebih cepat seperti aplikasi asli & tetap jalan offline tanpa kuota.';
+        btn.textContent = 'Install ke Layar Utama';
+      } else {
+        desc.textContent = 'Ketuk menu titik tiga (⋮) di browser Android → pilih "Tambahkan ke layar utama" agar bisa dipakai offline.';
+        btn.textContent = 'Cara Install';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showInstallBannerIfNeeded(true);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      localStorage.setItem(INSTALL_DISMISS_KEY, '1');
+      const banner = document.getElementById('installPwaBanner');
+      if (banner) banner.classList.add('hidden');
+      showToast('Patungan berhasil dipasang di layar utama!');
+    });
+
+    async function triggerInstallPwa() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          localStorage.setItem(INSTALL_DISMISS_KEY, '1');
+          document.getElementById('installPwaBanner').classList.add('hidden');
+        }
+      } else {
+        openModal('tutorialModal');
+      }
+    }
+
+    function dismissInstallBanner() {
+      localStorage.setItem(INSTALL_DISMISS_KEY, '1');
+      const banner = document.getElementById('installPwaBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
     // Boot
     loadState();
     renderAll();
+    setTimeout(() => showInstallBannerIfNeeded(Boolean(deferredInstallPrompt)), 1200);
   </script>
+
+  <!-- Android Install to Homescreen Banner (First-Time Open) -->
+  <div id="installPwaBanner" class="hidden fixed bottom-3 inset-x-3 z-40 max-w-lg mx-auto bg-white dark:bg-slate-900 border-2 border-emerald-500 rounded-2xl shadow-2xl p-3.5 animate-pop">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-base shrink-0 shadow-sm">
+        P
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-slate-100">Pasang Patungan ke Layar Utama</p>
+        <p id="installPwaDesc" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+          Akses lebih cepat seperti aplikasi asli &amp; tetap jalan offline tanpa kuota.
+        </p>
+        <div class="flex items-center gap-2 mt-2.5">
+          <button type="button" id="btnInstallPwaAction" onclick="triggerInstallPwa()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold btn-press">
+            Install ke Layar Utama
+          </button>
+          <button type="button" onclick="openModal('tutorialModal')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[11px] font-semibold btn-press">
+            Lihat Panduan
+          </button>
+          <button type="button" onclick="dismissInstallBanner()" class="ml-auto px-2 py-1 text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            Nanti
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Panduan / Tutorial Penggunaan -->
+  <div id="tutorialModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 animate-pop max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Panduan Penggunaan Patungan</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Ringkasan cepat cara memakai semua fitur aplikasi.</p>
+        </div>
+        <button type="button" onclick="closeModal('tutorialModal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 space-y-2.5 pr-1 text-xs">
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/70 space-y-1">
+          <p class="font-bold text-emerald-700 dark:text-emerald-300">1. Tambah Anggota Patungan</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Ketik nama teman lalu klik <b>Tambah</b> (atau tekan Enter). Ketuk nama anggota untuk mengubahnya. Gunakan <b>Grup Favorit</b> agar tidak perlu mengetik ulang anggota yang sering patungan.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-100">2. Masukkan Daftar Item &amp; Kalkulasi Cepat</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Isi <b>Nama menu</b> → Enter → <b>Qty</b> → Enter → <b>Harga</b> → Enter untuk langsung masuk ke daftar. Semua kolom angka mendukung hitung cepat seperti <code class="px-1 rounded bg-slate-200 dark:bg-slate-700">10000+1000</code>, <code class="px-1 rounded bg-slate-200 dark:bg-slate-700">15000*2</code>, atau <code class="px-1 rounded bg-slate-200 dark:bg-slate-700">50000/4</code>.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-100">3. Atur Pemesan &amp; Pengali Porsi (x1, x2, −)</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Ketuk nama anggota di bawah item untuk membagi tagihan. Ketuk lagi untuk menambah porsi (<code class="px-1 rounded bg-slate-200 dark:bg-slate-700">x2</code>, <code class="px-1 rounded bg-slate-200 dark:bg-slate-700">x3</code>), atau ketuk tombol <b>−</b> untuk mengurangi. Klik <b>Semua</b> jika dibagi rata ke semua orang.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/70 space-y-1">
+          <p class="font-bold text-indigo-700 dark:text-indigo-300">4. Smart Paste &amp; Foto Struk / Menu (OCR Offline)</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Gunakan <b>Smart Paste Teks</b> untuk menempel rincian menu, ongkir, biaya, parkir, diskon, atau teks OCR GoFood. Gunakan <b>Foto Struk / Menu</b> untuk membaca teks otomatis secara offline atau menyematkan foto sebagai <b>Referensi Struk</b> di atas layar.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/70 space-y-1">
+          <p class="font-bold text-amber-700 dark:text-amber-300">5. Pajak, Ongkir, Diskon &amp; Multi-Talangan</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Isi pajak/service/ongkir/diskon — semuanya otomatis dibagi proporsional. Jika lebih dari 1 orang menalangi, isi nominal masing-masing di bagian <b>Talangan</b>, lalu lengkapi nomor rekening mereka di ikon <b>Info Rekening &amp; E-Wallet</b>.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/70 space-y-1">
+          <p class="font-bold text-sky-700 dark:text-sky-300">6. Bagikan, Cetak Struk PNG &amp; Ekspor Link</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Klik <b>Salin Tagihan WA</b> atau <b>Simpan Struk PNG</b> (otomatis menampilkan rekening penerima transfer). Gunakan <b>Ekspor Link Share</b> agar teman bisa membuka dan mengedit nota lewat tombol <b>Impor Link</b>.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-1">
+          <p class="font-bold text-slate-800 dark:text-slate-100">Tips: Pasang ke Layar Utama (Android)</p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Buka di Chrome → ketuk menu <b>⋮</b> (pojok kanan atas) → pilih <b>Tambahkan ke layar utama / Install app</b> agar bisa dibuka penuh tanpa bar browser dan tetap berfungsi offline.</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeModal('tutorialModal')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm btn-press">Mengerti, Tutup Panduan</button>
+    </div>
+  </div>
+
 </body>
 </html>
